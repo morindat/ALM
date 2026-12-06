@@ -112,6 +112,14 @@ async function sendWithSes(row) {
 
 async function sendWithResend(row) {
   if (!resendApiKey || !resendFrom) throw new Error("Resend is not configured.");
+  const testRecipient = process.env.EMAIL_TEST_REDIRECT?.trim();
+  const recipient = testRecipient || row.recipient_email;
+  const subject = testRecipient ? `[DEMO] ${row.subject}` : row.subject;
+  const replyTo = process.env.RESEND_REPLY_TO?.trim();
+  if (testRecipient && testRecipient !== row.recipient_email) {
+    console.log(`[email:demo] redirecting ${row.recipient_email} -> ${testRecipient}`);
+  }
+
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -120,8 +128,9 @@ async function sendWithResend(row) {
     },
     body: JSON.stringify({
       from: resendFrom,
-      to: [row.recipient_email],
-      subject: row.subject,
+      to: [recipient],
+      subject,
+      ...(replyTo ? { reply_to: replyTo } : {}),
       text: row.body_text,
       ...(row.body_html ? { html: row.body_html } : {}),
     }),

@@ -53,6 +53,18 @@ RESEND_FROM=Ashoka Library <onboarding@resend.dev>
 
 `onboarding@resend.dev` is suitable for testing to the Resend account owner. To email arbitrary Ashoka addresses, verify a domain in Resend and use an address on that domain.
 
+For a demo without a domain, redirect all outgoing mail to the Resend account owner and keep the librarian as Reply-To:
+
+```env
+EMAIL_DELIVERY=resend
+RESEND_API_KEY=re_...
+RESEND_FROM=Ashoka Library <onboarding@resend.dev>
+RESEND_REPLY_TO=librarian@ashoka.edu.in
+EMAIL_TEST_REDIRECT=you@example.com
+```
+
+With that configuration every message is delivered to the test mailbox and the subject is prefixed with `[DEMO]`. Remove `EMAIL_TEST_REDIRECT` after verifying a domain.
+
 Set:
 
 ```env

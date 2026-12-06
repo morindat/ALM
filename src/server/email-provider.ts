@@ -30,6 +30,14 @@ async function sendWithResend(message: OutgoingEmail): Promise<string | null> {
   if (!apiKey) throw new Error("RESEND_API_KEY is not configured.");
   if (!from) throw new Error("RESEND_FROM is not configured.");
 
+  const testRecipient = process.env.EMAIL_TEST_REDIRECT?.trim();
+  const recipient = testRecipient || message.to;
+  const subject = testRecipient ? `[DEMO] ${message.subject}` : message.subject;
+  const replyTo = process.env.RESEND_REPLY_TO?.trim();
+  if (testRecipient && testRecipient !== message.to) {
+    console.log(`[email:demo] redirecting ${message.to} -> ${testRecipient}`);
+  }
+
   const response = await fetch("https://api.resend.com/emails", {
     method: "POST",
     headers: {
@@ -38,8 +46,9 @@ async function sendWithResend(message: OutgoingEmail): Promise<string | null> {
     },
     body: JSON.stringify({
       from,
-      to: [message.to],
-      subject: message.subject,
+      to: [recipient],
+      subject,
+      ...(replyTo ? { reply_to: replyTo } : {}),
       text: message.text,
       ...(message.html ? { html: message.html } : {}),
     }),
