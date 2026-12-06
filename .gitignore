@@ -48,3 +48,5 @@ deploy/aws/terraform.tfvars
 
 # vercel
 .vercel/
+.env*
+!.env.example
