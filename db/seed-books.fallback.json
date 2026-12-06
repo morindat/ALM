@@ -1,0 +1,258 @@
+[
+  {
+    "title": "The Left Hand of Darkness",
+    "authors": ["Ursula K. Le Guin"],
+    "pubYear": 1969,
+    "publisher": "Ace Books",
+    "pages": 304,
+    "subjects": ["Science Fiction", "Gender Studies", "Literature"]
+  },
+  {
+    "title": "The Dispossessed",
+    "authors": ["Ursula K. Le Guin"],
+    "pubYear": 1974,
+    "publisher": "Harper & Row",
+    "pages": 341,
+    "subjects": ["Science Fiction", "Political Theory", "Literature"]
+  },
+  {
+    "title": "Things Fall Apart",
+    "authors": ["Chinua Achebe"],
+    "pubYear": 1958,
+    "publisher": "Heinemann",
+    "pages": 209,
+    "subjects": ["Literature", "History", "Sociology"]
+  },
+  {
+    "title": "Beloved",
+    "authors": ["Toni Morrison"],
+    "pubYear": 1987,
+    "publisher": "Alfred A. Knopf",
+    "pages": 324,
+    "subjects": ["Literature", "History", "Gender Studies"]
+  },
+  {
+    "title": "One Hundred Years of Solitude",
+    "authors": ["Gabriel García Márquez"],
+    "pubYear": 1967,
+    "publisher": "Harper & Row",
+    "pages": 417,
+    "subjects": ["Literature", "History"]
+  },
+  {
+    "title": "The Remains of the Day",
+    "authors": ["Kazuo Ishiguro"],
+    "pubYear": 1989,
+    "publisher": "Faber and Faber",
+    "pages": 258,
+    "subjects": ["Literature", "History"]
+  },
+  {
+    "title": "The Structure of Scientific Revolutions",
+    "authors": ["Thomas S. Kuhn"],
+    "pubYear": 1962,
+    "publisher": "University of Chicago Press",
+    "pages": 264,
+    "subjects": ["Philosophy", "History of Science", "Science"]
+  },
+  {
+    "title": "A Theory of Justice",
+    "authors": ["John Rawls"],
+    "pubYear": 1971,
+    "publisher": "Harvard University Press",
+    "pages": 607,
+    "subjects": ["Political Theory", "Philosophy"]
+  },
+  {
+    "title": "The Second Sex",
+    "authors": ["Simone de Beauvoir"],
+    "pubYear": 1949,
+    "publisher": "Gallimard",
+    "pages": 800,
+    "subjects": ["Gender Studies", "Philosophy", "Sociology"]
+  },
+  {
+    "title": "Orientalism",
+    "authors": ["Edward W. Said"],
+    "pubYear": 1978,
+    "publisher": "Pantheon Books",
+    "pages": 368,
+    "subjects": ["History", "Political Theory", "Sociology"]
+  },
+  {
+    "title": "The Idea of Justice",
+    "authors": ["Amartya Sen"],
+    "pubYear": 2009,
+    "publisher": "Allen Lane",
+    "pages": 467,
+    "subjects": ["Political Theory", "Economics", "Philosophy"]
+  },
+  {
+    "title": "Development as Freedom",
+    "authors": ["Amartya Sen"],
+    "pubYear": 1999,
+    "publisher": "Oxford University Press",
+    "pages": 366,
+    "subjects": ["Economics", "Political Theory"]
+  },
+  {
+    "title": "Thinking, Fast and Slow",
+    "authors": ["Daniel Kahneman"],
+    "pubYear": 2011,
+    "publisher": "Farrar, Straus and Giroux",
+    "pages": 499,
+    "subjects": ["Psychology", "Economics"]
+  },
+  {
+    "title": "The Wealth of Nations",
+    "authors": ["Adam Smith"],
+    "pubYear": 1776,
+    "publisher": "W. Strahan and T. Cadell",
+    "pages": 1264,
+    "subjects": ["Economics", "History", "Political Theory"]
+  },
+  {
+    "title": "Capital in the Twenty-First Century",
+    "authors": ["Thomas Piketty"],
+    "pubYear": 2013,
+    "publisher": "Harvard University Press",
+    "pages": 696,
+    "subjects": ["Economics", "History", "Political Theory"]
+  },
+  {
+    "title": "The Protestant Ethic and the Spirit of Capitalism",
+    "authors": ["Max Weber"],
+    "pubYear": 1905,
+    "publisher": "Mohr Siebeck",
+    "pages": 292,
+    "subjects": ["Sociology", "Economics", "History"]
+  },
+  {
+    "title": "Distinction: A Social Critique of the Judgement of Taste",
+    "authors": ["Pierre Bourdieu"],
+    "pubYear": 1979,
+    "publisher": "Harvard University Press",
+    "pages": 613,
+    "subjects": ["Sociology", "Philosophy", "Art History"]
+  },
+  {
+    "title": "The Art of War",
+    "authors": ["Sun Tzu"],
+    "pubYear": 1997,
+    "publisher": "Oxford University Press",
+    "pages": 197,
+    "subjects": ["History", "Philosophy", "Political Theory"]
+  },
+  {
+    "title": "Sapiens: A Brief History of Humankind",
+    "authors": ["Yuval Noah Harari"],
+    "pubYear": 2011,
+    "publisher": "Dvir",
+    "pages": 443,
+    "subjects": ["History", "Sociology", "Science"]
+  },
+  {
+    "title": "The Portrait of a Lady",
+    "authors": ["Henry James"],
+    "pubYear": 1881,
+    "publisher": "Macmillan",
+    "pages": 520,
+    "subjects": ["Literature", "Gender Studies"]
+  },
+  {
+    "title": "Mrs Dalloway",
+    "authors": ["Virginia Woolf"],
+    "pubYear": 1925,
+    "publisher": "Hogarth Press",
+    "pages": 209,
+    "subjects": ["Literature", "Gender Studies"]
+  },
+  {
+    "title": "Midnight's Children",
+    "authors": ["Salman Rushdie"],
+    "pubYear": 1981,
+    "publisher": "Jonathan Cape",
+    "pages": 446,
+    "subjects": ["Literature", "History"]
+  },
+  {
+    "title": "The God of Small Things",
+    "authors": ["Arundhati Roy"],
+    "pubYear": 1997,
+    "publisher": "IndiaInk",
+    "pages": 340,
+    "subjects": ["Literature", "Sociology"]
+  },
+  {
+    "title": "Gödel, Escher, Bach: An Eternal Golden Braid",
+    "authors": ["Douglas R. Hofstadter"],
+    "pubYear": 1979,
+    "publisher": "Basic Books",
+    "pages": 777,
+    "subjects": ["Mathematics", "Philosophy", "Computer Science"]
+  },
+  {
+    "title": "Structure and Interpretation of Computer Programs",
+    "authors": ["Harold Abelson", "Gerald Jay Sussman"],
+    "pubYear": 1985,
+    "publisher": "MIT Press",
+    "pages": 657,
+    "subjects": ["Computer Science", "Mathematics"]
+  },
+  {
+    "title": "The Pragmatic Programmer",
+    "authors": ["Andrew Hunt", "David Thomas"],
+    "pubYear": 1999,
+    "publisher": "Addison-Wesley",
+    "pages": 352,
+    "subjects": ["Computer Science"]
+  },
+  {
+    "title": "Designing Data-Intensive Applications",
+    "authors": ["Martin Kleppmann"],
+    "pubYear": 2017,
+    "publisher": "O'Reilly Media",
+    "pages": 616,
+    "subjects": ["Computer Science", "Engineering"]
+  },
+  {
+    "title": "The Mythical Man-Month",
+    "authors": ["Frederick P. Brooks Jr."],
+    "pubYear": 1975,
+    "publisher": "Addison-Wesley",
+    "pages": 322,
+    "subjects": ["Computer Science", "Engineering"]
+  },
+  {
+    "title": "A Brief History of Time",
+    "authors": ["Stephen Hawking"],
+    "pubYear": 1988,
+    "publisher": "Bantam Books",
+    "pages": 198,
+    "subjects": ["Physics", "Science"]
+  },
+  {
+    "title": "The Fabric of the Cosmos",
+    "authors": ["Brian Greene"],
+    "pubYear": 2004,
+    "publisher": "Alfred A. Knopf",
+    "pages": 569,
+    "subjects": ["Physics", "Science"]
+  },
+  {
+    "title": "The Selfish Gene",
+    "authors": ["Richard Dawkins"],
+    "pubYear": 1976,
+    "publisher": "Oxford University Press",
+    "pages": 224,
+    "subjects": ["Science", "Philosophy"]
+  },
+  {
+    "title": "Silent Spring",
+    "authors": ["Rachel Carson"],
+    "pubYear": 1962,
+    "publisher": "Houghton Mifflin",
+    "pages": 368,
+    "subjects": ["Science", "Sociology", "History"]
+  }
+]

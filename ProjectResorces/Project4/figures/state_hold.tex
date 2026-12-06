@@ -1,0 +1,52 @@
+% ============================================================
+%  state_hold.tex -- UML state machine: lifecycle of a hold
+% ============================================================
+\begin{tikzpicture}[x=1cm, y=1cm]
+  \tikzset{
+    st/.style={draw=umlpurple, line width=0.7pt, fill=umlpurplelt,
+        rounded corners=6pt, rectangle, minimum width=2.35cm,
+        minimum height=0.75cm, align=center, font=\scriptsize, inner sep=2pt}
+  }
+
+  % ---------------- states ----------------
+  \node[circle, fill=black, inner sep=0pt, minimum size=0.18cm] (init) at (-8.4,4.4) {};
+  \node[st] (req)  at (-5.9,4.4) {REQUESTED};
+  \node[st] (q)    at (-2.4,4.4) {QUEUED};
+  \node[st] (rdy)  at (1.6,4.4)  {READY};
+  \node[st] (ful)  at (5.6,4.4)  {FULFILLED};
+  \node[st] (can)  at (-2.4,0.6) {CANCELLED};
+  \node[st] (exp)  at (1.6,0.6)  {EXPIRED};
+  \node[circle, draw=black, line width=0.8pt, fill=white, inner sep=0pt,
+        minimum size=0.30cm] (fin) at (8.5,4.4) {};
+  \node[circle, fill=black, inner sep=0pt, minimum size=0.16cm] at (8.5,4.4) {};
+
+  % ---------------- transitions ----------------
+  \draw[->, line width=0.55pt] (init) -- (req.west);
+  \draw[->, line width=0.55pt] (req) -- (q)
+        node[midway, above, font=\tiny] {assign seq};
+  \draw[->, line width=0.55pt] (q) -- (rdy)
+        node[midway, above, font=\tiny, align=center]
+        {copy returned\\ $\wedge$ position $=1$};
+  \draw[->, line width=0.55pt] (rdy) -- (ful)
+        node[midway, above, font=\tiny, align=center]
+        {issued to\\ holder $\le 72$\,h};
+  \draw[->, line width=0.55pt] (ful) -- (fin.west);
+
+  \draw[->, line width=0.55pt] (q.south) -- (can.north)
+        node[midway, right, font=\tiny] {member cancels};
+  \draw[->, line width=0.55pt] (rdy.south) -- (exp.north)
+        node[midway, right, font=\tiny] {72\,h elapsed};
+
+  \draw[->, line width=0.55pt] (can.south) -- ++(0,-1.1) -| (fin.south);
+  \draw[->, line width=0.55pt] (exp.south) -- ++(0,-1.9) -| (fin.south);
+
+  % ---------------- invariants ----------------
+  \node[draw=umlgrey, line width=0.4pt, fill=umlgreybg, rounded corners=2pt,
+        align=left, font=\tiny, text width=4.6cm, inner sep=4pt]
+        at (-6.0,-1.9)
+        {\textbf{Invariants.} For a given book, \texttt{queue\_seq} is unique
+         among \textsc{queued} holds and increases monotonically. At most one
+         hold per member per book may be in a non-terminal state. A
+         \textsc{ready} hold reserves exactly one copy, which cannot be issued
+         to anybody else.};
+\end{tikzpicture}

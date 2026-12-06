@@ -1,0 +1,296 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: light;
+
+  /* Warm academic light palette. Colour utilities resolve these variables,
+     which lets the whole app re-theme without duplicating classes. */
+  --ink-950: 16 26 43;
+  --ink-900: 22 35 58;
+  --ink-800: 30 48 76;
+  --ink-700: 42 65 99;
+
+  --paper-50: 255 253 248;
+  --paper-100: 251 246 236;
+  --paper-200: 243 235 220;
+  --paper-300: 231 220 200;
+
+  --moss-50: 238 244 239;
+  --moss-100: 220 232 222;
+  --moss-500: 63 108 81;
+  --moss-600: 52 90 67;
+  --moss-700: 41 71 54;
+
+  --clay-50: 251 237 231;
+  --clay-500: 169 85 58;
+  --clay-600: 142 69 48;
+
+  --brass-50: 251 243 226;
+  --brass-400: 199 154 72;
+  --brass-500: 180 131 47;
+  --brass-600: 149 107 35;
+}
+
+.dark {
+  color-scheme: dark;
+
+  --ink-950: 250 247 240;
+  --ink-900: 240 235 225;
+  --ink-800: 218 211 197;
+  --ink-700: 200 193 179;
+
+  --paper-50: 29 37 51;
+  --paper-100: 17 23 33;
+  --paper-200: 43 54 72;
+  --paper-300: 67 81 103;
+
+  --moss-50: 23 42 32;
+  --moss-100: 30 55 41;
+  --moss-500: 108 161 126;
+  --moss-600: 134 186 151;
+  --moss-700: 185 222 197;
+
+  --clay-50: 54 29 24;
+  --clay-500: 206 118 86;
+  --clay-600: 235 170 145;
+
+  --brass-50: 51 40 21;
+  --brass-400: 224 184 106;
+  --brass-500: 210 165 82;
+  --brass-600: 235 199 132;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  @apply bg-paper-100 text-ink-900 font-sans antialiased;
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(199, 154, 72, 0.08), transparent 60%),
+    radial-gradient(ellipse 60% 40% at 100% 0%, rgba(63, 108, 81, 0.05), transparent 55%);
+  background-attachment: fixed;
+  min-height: 100vh;
+}
+
+.dark body {
+  background-image:
+    radial-gradient(ellipse 80% 50% at 50% -10%, rgba(199, 154, 72, 0.1), transparent 58%),
+    radial-gradient(ellipse 60% 40% at 100% 0%, rgba(108, 161, 126, 0.06), transparent 55%);
+}
+
+::selection {
+  background: rgba(199, 154, 72, 0.45);
+  color: #101a2b;
+}
+
+*:focus-visible {
+  outline: none;
+}
+
+.skip-link {
+  @apply fixed left-4 top-3 z-[100] -translate-y-24 rounded-full bg-ink-900 px-4 py-2 text-sm text-paper-50 transition focus:translate-y-0;
+}
+
+@layer components {
+  .wrap {
+    @apply w-full px-4 sm:px-6 lg:px-8 2xl:px-12;
+  }
+
+  .narrow {
+    @apply w-full px-4 sm:px-6 lg:px-8 2xl:px-12;
+  }
+
+  .display {
+    @apply font-display tracking-[-0.015em];
+  }
+
+  .eyebrow {
+    @apply text-[11px] font-semibold uppercase tracking-[0.18em] text-ink-700/75;
+  }
+
+  .card {
+    @apply rounded-2xl border border-paper-300 bg-paper-50 shadow-card;
+  }
+
+  .card-pad {
+    @apply p-5 sm:p-6;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-4 py-2 text-sm font-medium transition duration-150 focus:outline-none focus-visible:ring-2 focus-visible:ring-brass-500 focus-visible:ring-offset-2 focus-visible:ring-offset-paper-100 disabled:cursor-not-allowed disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply btn bg-ink-900 text-paper-50 hover:bg-ink-800 active:translate-y-px;
+  }
+
+  .btn-secondary {
+    @apply btn border border-ink-900/15 bg-transparent text-ink-900 hover:border-ink-900/30 hover:bg-paper-200/60;
+  }
+
+  .btn-ghost {
+    @apply btn text-ink-700 hover:bg-paper-200/70;
+  }
+
+  .btn-danger {
+    @apply btn border border-clay-500/25 bg-clay-50 text-clay-600 hover:bg-clay-50/80;
+  }
+
+  .btn-small {
+    @apply rounded-full px-3 py-1.5 text-[12px];
+  }
+
+  .input {
+    @apply w-full rounded-xl border border-paper-300 bg-paper-50 px-3.5 py-2.5 text-sm text-ink-900 placeholder:text-ink-900/35 focus:border-brass-500 focus:outline-none focus:ring-2 focus:ring-brass-500/20;
+  }
+
+  .textarea {
+    @apply input min-h-[96px] resize-y leading-6;
+  }
+
+  .select {
+    @apply input cursor-pointer appearance-none bg-[length:14px] bg-[right_12px_center] bg-no-repeat pr-9;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' viewBox='0 0 24 24' fill='none' stroke='%23345A43' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");
+  }
+
+  .label {
+    @apply mb-1.5 block text-[11px] font-semibold uppercase tracking-[0.13em] text-ink-700/70;
+  }
+
+  .pill {
+    @apply inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2.5 py-0.5 text-[11px] font-semibold tracking-wide;
+  }
+
+  .divider {
+    @apply border-t border-paper-300;
+  }
+
+  .link {
+    @apply underline decoration-brass-500/50 decoration-1 underline-offset-4 transition hover:decoration-brass-500;
+  }
+
+  .prose-editorial p + p {
+    @apply mt-4;
+  }
+
+  .field-error {
+    @apply mt-1.5 text-[12px] font-medium text-clay-600;
+  }
+
+  .surface-muted {
+    @apply rounded-xl border border-paper-300/80 bg-paper-100/60;
+  }
+
+  /* A permanently dark editorial panel. It locally restores the light
+     palette so child utilities keep light text and translucent light
+     borders even when the page is in dark mode. */
+  .ink-panel {
+    --ink-950: 16 26 43;
+    --ink-900: 22 35 58;
+    --ink-800: 30 48 76;
+    --ink-700: 42 65 99;
+    --paper-50: 255 253 248;
+    --paper-100: 251 246 236;
+    --paper-200: 243 235 220;
+    --paper-300: 231 220 200;
+    --moss-50: 238 244 239;
+    --moss-100: 220 232 222;
+    --moss-500: 63 108 81;
+    --moss-600: 52 90 67;
+    --moss-700: 41 71 54;
+    --clay-50: 251 237 231;
+    --clay-500: 169 85 58;
+    --clay-600: 142 69 48;
+    --brass-50: 251 243 226;
+    --brass-400: 199 154 72;
+    --brass-500: 180 131 47;
+    --brass-600: 149 107 35;
+    background-color: #16233a;
+    color: #fffdf8;
+  }
+
+  .shelf-line {
+    background-image: repeating-linear-gradient(
+      90deg,
+      rgba(22, 35, 58, 0.06) 0,
+      rgba(22, 35, 58, 0.06) 1px,
+      transparent 1px,
+      transparent 56px
+    );
+  }
+}
+
+@layer utilities {
+  .text-balance {
+    text-wrap: balance;
+  }
+
+  .text-pretty {
+    text-wrap: pretty;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+
+  .animate-rise {
+    animation: rise 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  .animate-fade {
+    animation: fade 0.4s ease both;
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Dark-mode form fields need a slightly raised surface so they do not
+   disappear into the page background. */
+.dark .input,
+.dark .textarea,
+.dark .select {
+  background-color: rgb(var(--paper-200) / 0.65);
+  border-color: rgb(var(--paper-300));
+}
+
+.dark input::placeholder,
+.dark textarea::placeholder {
+  color: rgb(var(--ink-900) / 0.5);
+}

@@ -1,0 +1,2047 @@
+% =====================================================================
+%  A4_Main.tex  --  SELF-CONTAINED single-file build of Assignment 4
+%
+%  Team PY -- Project 4: Ashoka's Library Management and
+%             Book Discovery System
+%
+%  This file is generated from the split sources (A4_PY.tex, preamble.tex,
+%  team.tex, a4_s*.tex, figures/*.tex).  It is fully self-contained: no
+%  \input, no external figure files, nothing to upload alongside it.
+%  You can paste the whole file into Overleaf and press Recompile.
+%
+%  HOW TO EDIT
+%    - Team name / members / roll numbers / repo: see the "TEAM DETAILS"
+%      block in the preamble below (search for: EDIT ME).
+%    - Body text: sections run in order 1..9, each introduced by a banner
+%      comment naming its former source file (e.g. "a4_s5_6.tex -- sections
+%      5 and 6"), so you can jump straight to the part you want.
+%    - Diagrams are TikZ pictures inlined in place; they need no image
+%      files.
+%
+%  COMPILE:  pdflatex A4_Main.tex   (run twice for cross-references)
+%  Page size: A4, 10pt article, 15 pages.
+% =====================================================================
+
+% ============================================================
+%  A4_PY.tex -- Assignment 4: Project Specification and System Analysis
+%  Team PY -- Project 4: Ashoka's Library Management and
+%              Book Discovery System
+%
+%  Compile:  pdflatex A4_PY.tex   (run twice for refs + page count)
+%  Output:   A4_PY.pdf
+% ============================================================
+\documentclass[10pt,a4paper]{article}
+% ============================================================
+%  preamble.tex -- shared setup for the article-class documents
+%  (implementation plan and A4). Must be \input after \documentclass.
+% ============================================================
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[a4paper,top=1.7cm,bottom=1.6cm,left=1.8cm,right=1.8cm]{geometry}
+
+\usepackage{amsmath,amssymb,mathtools}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{multirow}
+\usepackage{makecell}
+\usepackage{array}
+\usepackage{colortbl}
+\usepackage{enumitem}
+\usepackage{titlesec}
+\usepackage{fancyhdr}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{placeins}
+\usepackage{microtype}
+\usepackage{setspace}
+\usepackage{listings}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage[most]{tcolorbox}
+\usepackage[hidelinks]{hyperref}
+
+% ---------- figures / UML ----------
+% ============================================================
+%  umlstyle.tex -- shared TikZ/UML configuration
+%  Loaded from the preamble of every document in this project.
+%  Diagram files contain ONLY a tikzpicture environment so that
+%  they can be \input inside \resizebox.
+% ============================================================
+\usepackage{tikz}
+\usetikzlibrary{
+  positioning, calc, fit, backgrounds, arrows.meta,
+  shapes.geometric, shapes.multipart, shapes.arrows,
+  decorations.pathmorphing, decorations.markings,
+  matrix, chains, patterns
+}
+
+% ---------- palette ----------
+\definecolor{umlblue}{HTML}{1F4E79}
+\definecolor{umllight}{HTML}{E8F0F8}
+\definecolor{umlsteel}{HTML}{2E75B6}
+\definecolor{umlgreen}{HTML}{2F6B45}
+\definecolor{umlgreenlt}{HTML}{E4F0E7}
+\definecolor{umlorange}{HTML}{B5651D}
+\definecolor{umlorangelt}{HTML}{FBEEE0}
+\definecolor{umlpurple}{HTML}{5B3E86}
+\definecolor{umlpurplelt}{HTML}{EEE8F6}
+\definecolor{umlgrey}{HTML}{5A5A5A}
+\definecolor{umlgreybg}{HTML}{F2F2F2}
+\definecolor{umlred}{HTML}{A32A2A}
+\definecolor{umlredlt}{HTML}{F8E6E6}
+
+% ---------- global tikz options ----------
+\tikzset{
+  every picture/.style={font=\sffamily},
+  >={Stealth[round]},
+  % generic node
+  box/.style={
+      draw=umlblue, line width=0.5pt, rounded corners=2pt,
+      fill=umllight, align=center, inner sep=3pt,
+      font=\scriptsize
+    },
+  % actor in use-case diagrams
+  actor/.style={
+      draw=umlblue, line width=0.7pt, fill=umlblue!8,
+      ellipse, minimum width=1.9cm, minimum height=0.72cm,
+      align=center, font=\scriptsize\bfseries, inner sep=1pt
+    },
+  % use case
+  usecase/.style={
+      draw=umlsteel, line width=0.5pt, fill=white,
+      ellipse, text width=2.55cm, minimum height=0.95cm,
+      align=center, font=\scriptsize, inner sep=1pt
+    },
+  % class box
+  klass/.style={
+      draw=umlblue, line width=0.6pt, fill=umllight,
+      rectangle, align=left, font=\scriptsize,
+      inner sep=2pt, text width=3.35cm
+    },
+  % entity box (ER)
+  entity/.style={
+      draw=umlgreen, line width=0.7pt, fill=umlgreenlt,
+      rectangle, align=center, font=\scriptsize\bfseries,
+      inner sep=3pt, rounded corners=1.5pt
+    },
+  % weak/mapping entity
+  mapping/.style={
+      draw=umlgreen!70, line width=0.4pt, fill=white,
+      rectangle, align=center, font=\tiny, inner sep=1.5pt,
+      rounded corners=1pt
+    },
+  % state
+  state/.style={
+      draw=umlpurple, line width=0.6pt, fill=umlpurplelt,
+      rounded corners=5pt, rectangle, minimum width=2.3cm,
+      minimum height=0.68cm, align=center, font=\scriptsize, inner sep=2pt
+    },
+  % lifeline head
+  head/.style={
+      draw=umlblue, line width=0.6pt, fill=umllight,
+      rectangle, minimum width=1.85cm, minimum height=0.55cm,
+      align=center, font=\scriptsize\bfseries, inner sep=1.5pt
+    },
+  % guards / edge labels
+  glabel/.style={font=\tiny, inner sep=1.5pt, fill=white, fill opacity=0.85, text opacity=1},
+  msg/.style={font=\tiny, inner sep=1pt},
+}
+
+% ---------- sequence-diagram helpers ----------
+% \slife{x}{y_top}{label}  -- lifeline head + dashed vertical line down to y_bot
+\newcommand{\slife}[4]{%
+  \node[head] (#4) at (#1,#2) {#3};
+}
+\newcommand{\slifeline}[3]{% #1 node, #2 ytop, #3 ybot
+  \draw[densely dashed, umlgrey, line width=0.4pt] (#1.south) -- ++(0,{-#2}) coordinate (#1bot);
+}
+% call message
+\newcommand{\mcall}[4]{% #1 from-node, #2 to-node, #3 y, #4 label
+  \draw[->, line width=0.5pt] (#1) -- (0,#3 -| #2) node[msg, midway, above] {#4};
+}
+% return message
+\newcommand{\mret}[4]{%
+  \draw[->, dashed, line width=0.4pt, umlgrey] (#1) -- (0,#3 -| #2) node[msg, midway, above] {#4};
+}
+% =====================================================================
+%  >>>  E D I T   M E  >>>   TEAM DETAILS
+%
+%  Change the values below and the title block, the Section 2 table
+%  and the page headers all update together.  Anything printed in red
+%  is a placeholder that must be filled in before submission.
+% =====================================================================
+
+\newcommand{\teamname}{PY}
+\newcommand{\projecttitle}{Ashoka's Library Management and Book Discovery System}
+\newcommand{\coursecode}{CS-3810}
+\newcommand{\coursename}{Design Practices in Computer Science}
+\newcommand{\university}{Ashoka University}
+\newcommand{\department}{Department of Computer Science}
+
+% ----- members: name / roll number -----
+\newcommand{\memberAname}{Papaa Dennis Morindat}
+\newcommand{\memberAroll}{\textcolor{umlred}{1020241748}}
+\newcommand{\memberBname}{Yididiya Megenta}
+\newcommand{\memberBroll}{\textcolor{umlred}{1020241852}}
+
+% ----- repository -----
+\newcommand{\repolink}{\textcolor{umlred}{https://github.com/Ashoka-CS-3810-Design-Practices-in-CS/project-4-PY.git}}
+
+% ----- document dates -----
+\newcommand{\plandate}{18 November 2026}
+\newcommand{\aFourDate}{18 November 2026}
+
+% ---------- listing style ----------
+\lstdefinestyle{sql}{
+  language=SQL, basicstyle=\ttfamily\scriptsize, breaklines=true,
+  commentstyle=\color{umlgrey}, keywordstyle=\color{umlblue}\bfseries,
+  stringstyle=\color{umlgreen}, frame=none, columns=fullflexible,
+  backgroundcolor=\color{umlgreybg}, showstringspaces=false,
+  aboveskip=3pt, belowskip=3pt
+}
+\lstdefinestyle{ts}{
+  language=Java, basicstyle=\ttfamily\scriptsize, breaklines=true,
+  commentstyle=\color{umlgrey}, keywordstyle=\color{umlblue}\bfseries,
+  stringstyle=\color{umlgreen}, frame=none, columns=fullflexible,
+  backgroundcolor=\color{umlgreybg}, showstringspaces=false,
+  aboveskip=3pt, belowskip=3pt
+}
+
+% ---------- table helpers ----------
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
+\newcommand{\tabhead}[1]{\cellcolor{umlblue!14}\textbf{#1}}
+
+% ---------- spacing ----------
+\AtBeginDocument{\small}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{1.2pt}
+\setstretch{1.0}
+\setlist[itemize]{leftmargin=1.3em,itemsep=0pt,topsep=1pt,parsep=0pt}
+\setlist[enumerate]{leftmargin=1.5em,itemsep=0pt,topsep=1pt,parsep=0pt}
+
+% ---------- section styling ----------
+\titleformat{\section}{\normalfont\Large\bfseries\color{umlblue}}{\thesection}{0.6em}{}
+\titleformat{\subsection}{\normalfont\large\bfseries\color{umlsteel}}{\thesubsection}{0.5em}{}
+\titleformat{\subsubsection}{\normalfont\normalsize\bfseries\color{umlgrey}}{\thesubsubsection}{0.5em}{}
+\titlespacing*{\section}{0pt}{5pt}{2pt}
+\titlespacing*{\subsection}{0pt}{4pt}{1pt}
+\titlespacing*{\subsubsection}{0pt}{4pt}{1pt}
+
+% ---------- header / footer ----------
+\pagestyle{fancy}
+\fancyhf{}
+\renewcommand{\headrulewidth}{0.4pt}
+\fancyhead[L]{\footnotesize\color{umlgrey}\coursecode\ -- Assignment 4}
+\fancyhead[R]{\footnotesize\color{umlgrey}Team \teamname}
+\fancyfoot[C]{\footnotesize\color{umlgrey}\thepage}
+
+% ---------- caption styling ----------
+\captionsetup{font=footnotesize,labelfont={bf,color=umlblue},
+              justification=centering,skip=3pt}
+
+% ---------- callout box ----------
+\newtcolorbox{keybox}[1][]{
+  colback=umllight, colframe=umlblue, boxrule=0.6pt, arc=2pt,
+  left=5pt,right=5pt,top=3pt,bottom=3pt, fonttitle=\bfseries\small,
+  title=#1, breakable
+}
+
+% ---------- convenience ----------
+\newcommand{\figref}[1]{Figure~\ref{#1}}
+\newcommand{\tabref}[1]{Table~\ref{#1}}
+\newcommand{\code}[1]{\texttt{\small\detokenize{#1}}}
+
+% ---------- requirement vs assumption markers ----------
+\newcommand{\req}{\textbf{[R]}}
+\newcommand{\asm}{\textbf{[A]}}
+\setcounter{tocdepth}{2}
+
+\begin{document}
+
+% ==================== title page ====================
+
+\begin{center}
+\vspace*{0.2cm}
+{\color{umlblue}\rule{\linewidth}{1.4pt}}\\[10pt]
+{\LARGE\bfseries \coursecode}\\[4pt]
+{\large \coursename}\\[2pt]
+{\normalsize \department, \university}\\[8pt]
+{\color{umlblue}\rule{\linewidth}{0.7pt}}\\[10pt]
+
+{\LARGE\bfseries Assignment 4}\\[4pt]
+{\Large Project Specification and System Analysis}\\[12pt]
+\end{center}
+\vspace{4pt}
+
+% ============================================================
+%  a4_s1_2.tex -- sections 1, 2 and 3
+% ============================================================
+
+\section{Purpose and Scope of This Specification}
+This document specifies the Ashoka Library Management and Book Discovery System: the
+problem it addresses, its users, requirements, system behaviour, architecture and data
+model, at a level of detail that supports implementation and testing. The system is a
+web platform with a member experience (search, borrowing, reading lists, discovery)
+and a librarian console (catalogue, circulation, reporting), organised into six areas:
+Identity and Access, Catalogue, Circulation, Holds, Curation and Social, and Discovery
+and Insight. Requirements from the project brief are marked [R]; team-defined
+assumptions and design decisions are marked [A].
+
+% ------------------------------------------------------------
+\section{Project Identification}
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabularx}{\linewidth}{@{}L{3.2cm} X@{}}
+\toprule
+\tabhead{Field} & \tabhead{Value} \\
+\midrule
+Team name        & \teamname \\
+Team members     & \memberAname\ (\memberAroll);\quad \memberBname\ (\memberBroll) \\
+Roll numbers     & \memberAroll;\quad \memberBroll \\
+Assigned project & Project 4 --- Ashoka's Library Management and Book Discovery System \\
+Repository       & \repolink \\
+Course           & \coursecode\ --- \coursename, \department, \university \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ------------------------------------------------------------
+\section{Project Understanding and Problem Formulation}
+
+\subsection{The problem \req}
+Ashoka's library has three main challenges:  
+
+\textbf{Reading lists have no representation.}  Course reading lists are often stored in separate documents, making them difficult to search, update, share, and reuse across semesters. They are also disconnected from the library catalogue.
+
+\textbf{Demand is invisible.} When a book is unavailable, readers cannot easily see how many people are waiting or their position in the queue. Librarians also lack information about unmet demand when making acquisition decisions.
+
+\textbf{Discovery is keyword-only.} Readers have limited ways to discover related books based on their interests or previous borrowing history.
+
+The proposed system addresses these problems through an integrated catalogue, hold queues, collaborative reading lists, and book recommendations.
+
+\subsection{Why it matters; what conventional approaches get wrong \req} 
+
+Traditional library catalogues focus mainly on book availability and inventory, offering limited support for personalised discovery. Shared documents make reading lists difficult to connect with catalogue records, while social reading platforms and messaging groups operate separately from library holdings and institutional demand.
+
+The project aims to bring these activities together so that book availability, borrowing demand, reading lists, and recommendations are managed within one system.
+
+\subsection{Stakeholders and intended users \req}
+The system has five roles. \textbf{Students} search for and borrow books, place holds,
+create reading lists and maintain wishlists. \textbf{Professors} do the same and create
+authoritative course reading lists that are shared and maintained across semesters.
+\textbf{Researchers} receive longer loan periods, place holds on reference material and
+create project collections. \textbf{Staff} borrow under staff-specific loan rules.
+\textbf{Librarians} manage catalogue records and circulation and use the analytics.
+
+\subsection{Scope \asm}
+\textbf{In scope:} catalogue management for books, editions and physical copies; book
+search, filtering and availability tracking; loans, renewals, returns and fines; hold
+queues, notifications and reservations; reading lists with collaboration and
+visibility; profiles, wishlists and borrowing history; recommendations and librarian
+analytics; role-based access and an audit trail for privileged actions.
+
+\textbf{Out of scope:} integration with the university's existing library system;
+online payments and full-text access; inter-library loans and acquisitions budgeting;
+native mobile applications; real-time collaborative editing; ingesting the whole Open
+Library collection.
+
+\subsection{Assumptions \asm}
+\begin{enumerate}[label=\textbf{A\arabic*.},leftmargin=2.2em]
+  \item \textbf{In-person, librarian-mediated borrowing.} Librarians issue and return books through the librarian console.
+  \item \textbf{Institutional identity.} Registration uses institutional email addresses or librarian invitations; roles are assigned administratively.
+  \item \textbf{Configurable loan rules.} Loan periods, renewal limits, hold expiry and fine rates are keyed by user role.
+  \item \textbf{Individual copy tracking.} Each physical copy is tracked separately by barcode.
+  \item \textbf{Optional cover images.} Missing covers do not affect functionality; a placeholder is displayed.
+  \item \textbf{Notification.} Email is used for hold-availability notices, delivered through AWS SES.
+\end{enumerate}
+
+\subsection{Problem statement}
+\begin{keybox}[Problem statement]
+Ashoka's library provides access to book holdings but has limited support for managing reading lists, tracking unmet demand, and helping readers discover books beyond keyword searches.
+
+This project proposes an integrated Library Management and Book Discovery System that connects catalogue records, borrowing activity, hold queues, and collaborative reading lists. It also uses borrowing history to generate recommendations and demand information to support library analytics.
+\end{keybox}
+
+\subsection{Summary of objectives}
+The project aims to: \textbf{O1} provide a searchable, filterable catalogue;
+\textbf{O2} track availability at copy level; \textbf{O3} run fair hold queues with
+visible positions and reliable promotion; \textbf{O4} support collaborative reading
+lists with controlled visibility; \textbf{O5} maintain profiles, wishlists and
+borrowing history; \textbf{O6} generate recommendations and library analytics;
+\textbf{O7} enforce server-side role-based access with an audit trail.
+% ============================================================
+%  a4_s3_4.tex -- section 4: Requirements Analysis
+% ============================================================
+
+\section{Requirements Analysis}
+
+\subsection{Stakeholders and User Goals}
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabularx}{\linewidth}{@{}L{2.3cm} L{4.6cm} L{5.2cm} L{2.2cm}@{}}
+\toprule
+\tabhead{User} & \tabhead{Role and tasks} & \tabhead{Input $\rightarrow$ expected
+output} & \tabhead{Reqs} \\
+\midrule
+Student & Searches, borrows, places holds, creates and shares reading lists, and maintains a wishlist.& Search query or hold request → results with availability and queue position. & FR-04--06, 12--22 \\
+Professor & Performs student activities and creates authoritative course reading lists that can be shared and reused. & List title, items, order, and visibility → a course list students can access with live availability.& FR-16--20 \\
+Researcher & Uses longer loans, accesses reference material, places holds, and creates project collections.& Topic query or project list → relevant results and private or shared lists. &
+FR-04, 12, 16--19 \\
+Staff & Borrows books under staff-specific loan rules. & Credentials and loan request → loan with the appropriate due date. & FR-01, 09--11 \\
+Librarian &
+
+Manages catalogue records and circulation, and accesses analytics. &
+Barcode, record details, or date range → updated holdings, loans, fines, and reports. & FR-07--11, 13--15, 23--26 \\
+Institution & 
+
+Indirect stakeholder interested in acquisition evidence and reusable teaching resources.& \emph{no direct
+input} $\rightarrow$ dashboards and exports & FR-24 \\
+\bottomrule
+\end{tabularx}
+\caption{Stakeholders, tasks, and the requirements that serve them.}
+\label{tab:stake}
+\end{table}
+
+
+
+\subsection{Functional Requirements}
+Each row states an observable behaviour, its trigger, and its failure condition,
+so that a test follows directly from the text.
+
+{\footnotesize
+\begin{longtable}{@{}L{1.1cm} L{2.6cm} L{3.0cm} L{7.6cm}@{}}
+\caption{Functional requirements: trigger, expected behaviour and failure conditions.}
+\label{tab:fr}\\
+\toprule
+\tabhead{ID} & \tabhead{Functionality} & \tabhead{Input / action} &
+\tabhead{Expected behaviour, constraints, failures} \\
+\midrule
+\endfirsthead
+\toprule
+\tabhead{ID} & \tabhead{Functionality} & \tabhead{Input / action} &
+\tabhead{Expected behaviour, constraints, failures} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+
+FR-01 & Registration and sign-in & institutional email, password or SSO &
+Account created only for a permitted domain or librarian invite. Argon2id hashes.
+Five failures in 15 min $\rightarrow$ \code{429}. \\
+
+FR-02 & Profile management & name, department, contact, avatar &
+Profile updated and reflected immediately; an email change requires re-verification. \\
+
+FR-03 & Role-based authorisation & any request &
+Evaluated server-side from the session role in the domain layer, never a client field.
+Unauthorised $\rightarrow$ \code{403} without disclosing whether the target exists. \\
+
+FR-04 & Catalogue search & free text, $\ge 2$ characters &
+Ranked by weighted full-text relevance over title, author, subject.
+Empty results return suggestions, not an error. Over 200 characters
+$\rightarrow$ \code{400}. \\
+
+FR-05 & Faceted filtering, sorting & subject, author, year, language,
+availability, sort key &
+Facets combine conjunctively with the text query in one query.
+Empty results identify the responsible filter. Year \emph{from} $>$
+\emph{to} $\rightarrow$ \code{400}. \\
+
+FR-06 & Book detail and availability & open a record &
+Shows editions, per-edition copy counts, available copies,
+queue length, and the member's own position.
+Availability is never represented as a simple flag. \\
+
+FR-07 & Create catalogue entry & work, edition and copy data &
+ISBN-13 checksum, year bounds, and $\ge 1$ author validated.
+Duplicate ISBN-13 $\rightarrow$ \code{409} with a link to
+the existing record. \\
+
+FR-08 & Edit, merge, withdraw & librarian edits, merges two works,
+or withdraws a copy &
+Edits are versioned and audited. Merge reparents editions and
+rewrites list references. Withdrawal is soft; history remains intact. \\
+
+FR-09 & Issue loan & scan member, scan copy &
+Loan created with a role-dependent due date only if the copy
+is available or held for the requesting member, and the member
+is under the borrowing limit with no dues above the permitted
+threshold. Otherwise, return \code{409} identifying the blocking reason. \\
+
+FR-10 & Return and fine & scan a returned copy &
+Copy becomes available or is reserved for the queue head;
+loan closes; overdue fine is computed and recorded.
+Re-scanning is idempotent and reports the prior return time. \\
+
+FR-11 & Renewal & member requests renewal &
+Granted only if no hold is pending, the renewal limit is not
+reached, and the loan is not overdue. Refusal identifies
+the failed condition. \\
+
+FR-12 & Place hold & request a hold on an unavailable title &
+Hold created with the next monotone sequence. Available copy
+$\rightarrow$ \code{409 BOOK\_AVAILABLE}. A second live hold
+$\rightarrow$ \code{409 HOLD\_EXISTS} with the existing position. \\
+
+FR-13 & Cancel hold & member cancels their own hold &
+Becomes \textsc{cancelled}; later positions shift implicitly.
+Cancelling another member's hold returns \code{403}.
+Cancelling a terminal hold is idempotent. \\
+
+FR-14 & Promotion and notification & a copy is returned with a queue present &
+Exactly one hold becomes \textsc{ready}, one copy is reserved,
+and one notification event is enqueued through the asynchronous
+job system. Email delivery uses SES. Delivery failures trigger
+retries; they never roll back the transaction that produced the event. \\
+
+FR-15 & Hold expiry & 72\,h elapse on a \textsc{ready} hold &
+Hold expires, reservation is released, and the next hold is
+promoted. The expiry sweep is idempotent. \\
+
+FR-16 & Create and edit list & title, description, type &
+Lists support \textsc{personal}, \textsc{course}, and
+\textsc{thematic} types. Each list is owned by its author and
+defaults to \textsc{private}. Professors can designate course
+lists as authoritative for a course section. Empty title,
+$>120$ characters, or $>500$ items $\rightarrow$ \code{400}. \\
+
+FR-17 & Manage list items & add, remove, reorder &
+Items are ordered using fractional positions. Reordering
+updates only the item's position rather than renumbering
+the entire list. Adding an existing book returns \code{409}
+with its current position. \\
+
+FR-18 & Collaboration & owner invites editor or viewer &
+Invitation is recorded; on acceptance, \textsc{editor}
+collaborators can modify list contents, while \textsc{viewer}
+collaborators have read-only access. Only the owner can change
+visibility or delete the list. Non-collaborator mutation
+$\rightarrow$ \code{403}. \\
+
+FR-19 & List visibility & owner selects a level &
+Supports \textsc{private}, \textsc{unlisted},
+\textsc{institution}, and \textsc{public}.
+Visibility is enforced on every read and write path
+through shared permission checks, including media retrieval. \\
+
+FR-20 & Discover lists & browse and search lists &
+Only lists whose visibility permits access are returned,
+ranked by recency and activity. Counts never expose
+private list titles. \\
+
+FR-21 & Personal profile & open profile &
+Shows current loans with due dates, active holds with
+positions, wishlist, reading history, and lists owned
+or contributed to. \\
+
+FR-22 & Wishlist & add or remove a book &
+Per-member set; additions are idempotent and visible only
+to the owner. Wishlist data feeds recommendations. \\
+
+FR-23 & Recommendations & open a discovery surface &
+Returns up to $k=10$ recommendations with a human-readable
+reason and current availability. Candidates are generated
+using subject co-occurrence, author affinity, and co-borrow
+patterns. Scoring uses cosine similarity over a sparse
+subject-and-author profile with a popularity prior.
+Results are diversified across authors. Profiles with
+insufficient history fall back to subject-level trends;
+recommender failures fall back to popular titles. \\
+
+FR-24 & Analytics dashboard & librarian selects a period &
+Displays popular titles, frequently curated titles,
+subject trends, hold pressure, and overdue rates using
+precomputed daily rollup tables. Empty periods return
+zero values. \\
+
+FR-25 & Cover images & librarian uploads an image &
+Type and size validated server-side before a presigned
+URL is issued. Database stores the object key, MIME type,
+and dimensions; images are served through a CDN. \\
+
+FR-26 & Audit trail & any privileged mutation &
+Actor, action, target, and before/after differences
+recorded in an append-only log, readable by librarians only. \\
+
+\end{longtable}
+}
+
+
+
+
+
+% ============================================================
+%  SECTION 4.3 -- NON-FUNCTIONAL REQUIREMENTS
+% ============================================================
+
+\subsection{Non-Functional Requirements}
+
+Non-functional requirements describe the quality and constraints
+expected of the system. Targets selected by the team are marked
+\asm, while requirements taken from the project brief are marked
+\req.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabularx}{\linewidth}{@{}L{1.2cm} L{2.2cm} X L{0.9cm}@{}}
+\toprule
+\tabhead{ID} & \tabhead{Attribute} &
+\tabhead{Measurable target} & \tabhead{Src.} \\
+\midrule
+
+NFR-01 & Performance &
+p95 catalogue search $\le 300$\,ms server-side for
+$10^4$ books and $5\times10^4$ copies; book detail
+$\le 200$\,ms. & \asm \\
+
+NFR-02 & Performance &
+Issue and return operations complete within
+$\le 400$\,ms at 20 concurrent librarian sessions. & \asm \\
+
+NFR-03 & Reliability &
+99.5\% monthly availability of the read path.
+Every mutation is transactional, so a failure does not
+leave a partially completed loan or hold. & \asm \\
+
+NFR-04 & Reliability &
+Background jobs are idempotent, retry failed operations
+with backoff, and do not block user requests. & \asm \\
+
+NFR-05 & Security &
+TLS 1.2+; Argon2id password hashing; \code{HttpOnly},
+\code{Secure}, and \code{SameSite} cookies.
+Every mutation is authorised server-side. & \req \\
+
+NFR-06 & Privacy &
+Borrowing history is visible only to its owner and
+authorised librarians in an administrative capacity.
+It is never displayed on a public surface. & \req \\
+
+NFR-07 & Usability &
+A new member can complete the task
+``find a book, place a hold'' without assistance.
+Destructive actions require confirmation. & \asm \\
+
+NFR-08 & Accessibility &
+WCAG 2.1 AA: full keyboard operation, visible focus,
+contrast ratio $\ge 4.5$:1, and error messages linked
+to the relevant fields. & \asm \\
+
+NFR-09 & Scalability &
+Supports 5\,000 members and 200 concurrent sessions.
+The read path can scale by adding a database replica. & \asm \\
+
+NFR-10 & Maintainability &
+Each functional area has a defined module boundary.
+Modules do not access one another's tables directly;
+domain logic is unit-tested, and schema changes use
+forward migrations. & \asm \\
+
+NFR-11 & Auditability &
+Every privileged mutation records the responsible
+actor, timestamp, action, target, and before/after
+differences. & \asm \\
+
+NFR-12 & Portability &
+Supports current versions of Chrome, Firefox, Edge,
+and Safari, with a responsive layout down to
+360\,px screen width. & \asm \\
+
+\bottomrule
+\end{tabularx}
+\caption{Non-functional requirements and their measurable targets.}
+\label{tab:nfr}
+\end{table}
+
+
+% ============================================================
+%  SECTION 4.4 -- REQUIREMENT PRIORITISATION AND TRACEABILITY
+% ============================================================
+
+\subsection{Requirement Prioritisation and Traceability}
+
+Requirements are prioritised by one test: \emph{does the system still demonstrate its
+core argument --- that holdings, demand and curation stay consistent --- without this
+requirement?} \textbf{Must-have} items are those without which that argument fails;
+\textbf{should-have} items make the system usable by real people; \textbf{could-have}
+items add polish. No requirement is currently classified as could-have.
+
+\textbf{Must-have:}
+FR-01--04, FR-06, FR-07, FR-09, FR-12, FR-14,
+FR-16--19, FR-25, FR-26;
+NFR-01, NFR-03, NFR-05, NFR-06, NFR-10, NFR-11.
+
+\textbf{Should-have:}
+FR-05, FR-08, FR-10, FR-11, FR-13, FR-15,
+FR-20--24;
+NFR-02, NFR-04, NFR-07, NFR-08, NFR-09, NFR-12.
+
+The table links selected requirements to planned tests; these are planned verification
+activities, not claims that the tests have passed.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabularx}{\linewidth}{@{}L{1.2cm} L{5.0cm} X L{1.3cm}@{}}
+\toprule
+\tabhead{Req.} & \tabhead{Requirement} &
+\tabhead{Planned verification} & \tabhead{Priority} \\
+\midrule
+
+FR-04 & Search returns ranked matches &
+Integration test using a sample catalogue and
+expected search results. & Must \\
+
+FR-06 & Availability is tracked per copy &
+Property test: reported availability matches the
+number of copies marked available after operations. & Must \\
+
+FR-09 & Issue a loan only when permitted &
+Attempt to issue an unavailable copy and a copy
+reserved for another member; verify that no
+invalid loan is created. & Must \\
+
+FR-10 & Return updates copy availability &
+Complete a borrow--return cycle and verify that
+the copy becomes available or is reserved for
+the next member in the queue. & Should \\
+
+FR-12 & Holds are placed only when no copy is available &
+Domain and API tests verify that a hold is rejected
+with \code{409 BOOK\_AVAILABLE} when a copy is available. & Must \\
+
+FR-14 & Only one hold is promoted per returned copy &
+Concurrent test with multiple holds and returns;
+verify that no copy is reserved twice. & Must \\
+
+FR-19 & List visibility is enforced &
+Test private, unlisted, institution, and public
+visibility across member roles and list endpoints. & Must \\
+
+FR-23 & Recommendations include an explanation &
+Verify that each recommendation has a reason and
+that users with insufficient history receive
+subject-based suggestions. & Should \\
+
+FR-25 & Cover uploads are validated &
+Test oversized files and unsupported file types;
+both must be rejected. & Must \\
+
+FR-26 & Privileged actions are recorded &
+Verify that each privileged mutation creates an
+audit record with actor, timestamp, and changes. & Must \\
+
+\bottomrule
+\end{tabularx}
+\caption{Selected requirements and their planned verification.}
+\label{tab:trace}
+\end{table}
+
+
+% ============================================================
+%  SECTION 5 -- SYSTEM BEHAVIOUR AND FUNCTIONAL SPECIFICATION
+% ============================================================
+
+\section{System Behaviour and Functional Specification}
+
+\subsection{Major System Workflows}
+Three workflows carry most of the system's risk.
+
+\subsubsection{W1 --- Placing a hold on an unavailable book}
+\textbf{Initiation.} A signed-in member presses \emph{Place hold} on a book whose
+available-copy count is zero. \textbf{Input.} Member identity from the session,
+book identifier, current time.
+
+\textbf{Processing.} The service validates that the book exists and is not
+archived, opens a transaction, locks the book's availability row, re-reads the
+count, confirms that no copy is available, confirms that the member holds no live
+hold on this book, allocates the next queue sequence, inserts the hold, and
+commits. Only after commit is \code{hold.placed} published.
+
+\textbf{Output.} A hold in state \textsc{queued} with a position, returned to the
+caller; an event queued for the notification worker.
+
+\textbf{Failure handling.} A copy that became available between page load and
+submission is detected and returned as \code{409 BOOK\_AVAILABLE} with an
+invitation to borrow directly. A duplicate hold returns the existing position.
+Lock contention is retried twice with jitter before returning \code{503}.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.93\linewidth}{!}{% ============================================================
+%  seq_hold.tex -- sequence diagram: placing a hold on an
+%  unavailable book
+% ============================================================
+\begin{tikzpicture}[x=1cm, y=1cm]
+  \tikzset{
+    ph/.style={draw=umlblue, line width=0.6pt, fill=umllight, rectangle,
+        minimum width=2.5cm, minimum height=0.62cm, align=center,
+        font=\tiny\bfseries, inner sep=1.5pt},
+    lbl/.style={font=\tiny, fill=white, fill opacity=0.92, text opacity=1,
+        inner sep=1pt}
+  }
+
+  % ---------------- participants ----------------
+  \node[ph] (p1) at (0,    9.4) {Member\\{\tiny\mdseries browser}};
+  \node[ph] (p2) at (3.4,  9.4) {Route handler\\{\tiny\mdseries Next.js}};
+  \node[ph] (p3) at (6.8,  9.4) {HoldService\\{\tiny\mdseries domain}};
+  \node[ph] (p4) at (10.2, 9.4) {PostgreSQL\\{\tiny\mdseries RDS}};
+  \node[ph] (p5) at (13.6, 9.4) {SQS / SES\\{\tiny\mdseries async}};
+
+  % ---------------- lifelines ----------------
+  \foreach \p in {p1,p2,p3,p4,p5}{%
+    \draw[densely dashed, umlgrey, line width=0.4pt]
+          (\p.south) -- (\p.south |- 0,1.15);}
+
+  % ---------------- activation on the service ----------------
+  \draw[draw=umlblue!60, fill=umlblue!12, line width=0.4pt]
+        (6.62,7.62) rectangle (6.98,3.05);
+
+  % ---------------- messages ----------------
+  \draw[->, line width=0.5pt] (0,8.60) -- (3.4,8.60)
+    node[lbl, midway] {POST /books/\{id\}/holds};
+  \draw[->, line width=0.5pt] (3.4,7.95) -- (6.8,7.95)
+    node[lbl, midway] {placeHold(memberId, bookId)};
+  \draw[->, line width=0.5pt] (6.8,7.30) -- (10.2,7.30)
+    node[lbl, midway] {BEGIN};
+  \draw[->, line width=0.5pt] (6.8,6.65) -- (10.2,6.65)
+    node[lbl, midway, align=center] {SELECT availability\\ \textbf{FOR UPDATE}};
+  \draw[->, dashed, umlgrey, line width=0.45pt] (10.2,6.00) -- (6.8,6.00)
+    node[lbl, midway] {available = 0};
+  \draw[->, line width=0.5pt] (6.8,5.35) -- (10.2,5.35)
+    node[lbl, midway, align=center] {INSERT INTO holds\\ RETURNING queue\_seq};
+  \draw[->, dashed, umlgrey, line width=0.45pt] (10.2,4.70) -- (6.8,4.70)
+    node[lbl, midway] {queue\_seq = 4};
+  \draw[->, line width=0.5pt] (6.8,4.05) -- (10.2,4.05)
+    node[lbl, midway] {COMMIT};
+  \draw[->, line width=0.5pt] (6.8,3.40) -- (13.6,3.40)
+    node[lbl, midway] {publish hold.placed};
+  \draw[->, dashed, umlgrey, line width=0.45pt] (6.8,2.75) -- (3.4,2.75)
+    node[lbl, midway] {Hold \{position: 4\}};
+  \draw[->, dashed, umlgrey, line width=0.45pt] (3.4,2.10) -- (0,2.10)
+    node[lbl, midway] {201 Created};
+
+  % ---------------- alternative branches ----------------
+  \node[draw=umlred!70, line width=0.5pt, fill=umlredlt, rounded corners=2pt,
+        align=left, font=\tiny, text width=15.4cm, inner sep=3pt]
+        at (6.8,0.55)
+        {\textbf{alt} [copy available] --- \texttt{409 BOOK\_AVAILABLE}, offer a direct
+         borrow; [live hold exists] --- \texttt{409 HOLD\_EXISTS} with the existing
+         position; [row-lock timeout] --- two jittered retries, then \texttt{503
+         TRY\_AGAIN}; a hold is never written without a confirmed \texttt{queue\_seq}.};
+\end{tikzpicture}}
+\caption{W1 as a sequence diagram. The event is published only after
+\texttt{COMMIT}, so a notice can never announce a hold that was rolled back.}
+\label{fig:seqhold}
+\end{figure}
+
+\subsubsection{W2 --- Issuing and returning a loan}
+\textbf{Initiation.} A librarian scans a member card and a copy barcode.
+\textbf{Input.} Member identifier, copy barcode, action.
+
+\textbf{Processing.} Issue and return share one transactional shape, differing in
+the direction of the copy status transition and in whether a queue is consulted.
+
+\begin{algorithm}[H]
+\caption{Issue a loan (transactional)}
+\begin{algorithmic}[1]
+\Require member $m$, copy barcode $c$
+\State begin transaction
+\State $copy \gets$ \Call{SelectForUpdate}{$c$}
+\If{$copy = \varnothing$} \Return \textsc{not found} \EndIf
+\If{$copy.status \neq \textsc{available}$} \Return \textsc{conflict}($copy.status$) \EndIf
+\State $p \gets$ \Call{LoanPolicy}{$m.role$}
+\If{\Call{ActiveLoans}{$m$} $\ge p.maxLoans$} \Return \textsc{conflict}(limit) \EndIf
+\If{\Call{UnpaidFines}{$m$} $> p.fineThreshold$} \Return \textsc{conflict}(fines) \EndIf
+\State \Call{Insert}{loans, $copy$, $m$, $now$, $now + p.days$}
+\State $copy.status \gets \textsc{on\_loan}$
+\State \Call{RecomputeAvailability}{$copy.edition$}
+\State commit;\quad \Call{Publish}{$loan.issued$}
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{State change and failure.} Return closes the loan and either frees the
+copy or reserves it for the queue head. Scanning a copy already on loan to the
+same member is idempotent and reports the existing due date; scanning a copy
+reserved for another member returns \code{409 HOLD\_RESERVED} naming the
+reservation.
+
+\subsubsection{W3 --- Publishing and discovering a reading list}
+\textbf{Initiation.} A professor creates a list from a course page, or a member
+from their profile. \textbf{Input.} Title, description, type, ordered items with
+optional notes, visibility, and invitations.
+
+\textbf{Processing.} Items are validated against the catalogue (archived books
+refused), positions are assigned with gaps so later reordering is cheap, and the
+author becomes owner. At \textsc{institution} or \textsc{public} visibility the
+list becomes eligible for discovery, where the visibility predicate is composed
+into the SQL rather than applied after retrieval.
+
+\textbf{Output.} A shareable list page showing live availability per item;
+contributions to the \emph{frequently curated} rollup and to every contributor's
+recommendation signal. \textbf{Failure.} Publishing no items returns \code{400
+EMPTY\_LIST}; a collaborator without \textsc{editor} permission receives
+\code{403} from the domain layer even if the interface was bypassed.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.8\linewidth}{!}{% ============================================================
+%  state_hold.tex -- UML state machine: lifecycle of a hold
+% ============================================================
+\begin{tikzpicture}[x=1cm, y=1cm]
+  \tikzset{
+    st/.style={draw=umlpurple, line width=0.7pt, fill=umlpurplelt,
+        rounded corners=6pt, rectangle, minimum width=2.35cm,
+        minimum height=0.75cm, align=center, font=\scriptsize, inner sep=2pt}
+  }
+
+  % ---------------- states ----------------
+  \node[circle, fill=black, inner sep=0pt, minimum size=0.18cm] (init) at (-8.4,4.4) {};
+  \node[st] (req)  at (-5.9,4.4) {REQUESTED};
+  \node[st] (q)    at (-2.4,4.4) {QUEUED};
+  \node[st] (rdy)  at (1.6,4.4)  {READY};
+  \node[st] (ful)  at (5.6,4.4)  {FULFILLED};
+  \node[st] (can)  at (-2.4,0.6) {CANCELLED};
+  \node[st] (exp)  at (1.6,0.6)  {EXPIRED};
+  \node[circle, draw=black, line width=0.8pt, fill=white, inner sep=0pt,
+        minimum size=0.30cm] (fin) at (8.5,4.4) {};
+  \node[circle, fill=black, inner sep=0pt, minimum size=0.16cm] at (8.5,4.4) {};
+
+  % ---------------- transitions ----------------
+  \draw[->, line width=0.55pt] (init) -- (req.west);
+  \draw[->, line width=0.55pt] (req) -- (q)
+        node[midway, above, font=\tiny] {assign seq};
+  \draw[->, line width=0.55pt] (q) -- (rdy)
+        node[midway, above, font=\tiny, align=center]
+        {copy returned\\ $\wedge$ position $=1$};
+  \draw[->, line width=0.55pt] (rdy) -- (ful)
+        node[midway, above, font=\tiny, align=center]
+        {issued to\\ holder $\le 72$\,h};
+  \draw[->, line width=0.55pt] (ful) -- (fin.west);
+
+  \draw[->, line width=0.55pt] (q.south) -- (can.north)
+        node[midway, right, font=\tiny] {member cancels};
+  \draw[->, line width=0.55pt] (rdy.south) -- (exp.north)
+        node[midway, right, font=\tiny] {72\,h elapsed};
+
+  \draw[->, line width=0.55pt] (can.south) -- ++(0,-1.1) -| (fin.south);
+  \draw[->, line width=0.55pt] (exp.south) -- ++(0,-1.9) -| (fin.south);
+
+  % ---------------- invariants ----------------
+  \node[draw=umlgrey, line width=0.4pt, fill=umlgreybg, rounded corners=2pt,
+        align=left, font=\tiny, text width=4.6cm, inner sep=4pt]
+        at (-6.0,-1.9)
+        {\textbf{Invariants.} For a given book, \texttt{queue\_seq} is unique
+         among \textsc{queued} holds and increases monotonically. At most one
+         hold per member per book may be in a non-terminal state. A
+         \textsc{ready} hold reserves exactly one copy, which cannot be issued
+         to anybody else.};
+\end{tikzpicture}}
+\caption{Hold lifecycle. Every terminal transition releases a reserved copy.}
+\label{fig:statehold}
+\end{figure}
+
+\subsection{Use Cases}
+
+
+{\footnotesize
+\begin{longtable}{@{}L{1.0cm} L{3.0cm} L{7.4cm} L{4.2cm}@{}}
+\caption{Use cases: main steps and expected result.}\label{tab:uc}\\
+\toprule
+\tabhead{UC} & \tabhead{Actor} & \tabhead{Main steps} & \tabhead{Expected result} \\
+\midrule
+\endfirsthead
+\toprule
+\tabhead{UC} & \tabhead{Actor} & \tabhead{Main steps} & \tabhead{Expected result} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+UC1 & All members & open catalogue $\rightarrow$ query $\rightarrow$ apply facets
+$\rightarrow$ open a result & ranked results with live availability; a detail page
+showing copies and queue length \\
+UC2 & Members & open an unavailable book $\rightarrow$ place hold & hold in
+\textsc{queued} with a numeric position \\
+UC3 & Librarian & scan member $\rightarrow$ scan copy $\rightarrow$ confirm &
+loan with a role-dependent due date; availability decremented \\
+UC4 & Librarian & scan a returned copy $\rightarrow$ confirm & loan closed, fine
+recorded if overdue, copy freed or reserved for the queue head \\
+UC5 & Professor, member & create list $\rightarrow$ add and order items
+$\rightarrow$ set visibility $\rightarrow$ publish & list visible to exactly the
+chosen audience, with live availability per item \\
+UC6 & Librarian & open dashboard $\rightarrow$ choose a period & popular and
+curated titles, subject trends, hold pressure for that period \\
+\end{longtable}
+}
+
+\subsubsection{Detailed use case: UC2 --- Place a hold}
+\textbf{Preconditions.} Member signed in and active; book exists and is not
+archived; no live hold by this member on this book.
+
+\textbf{Postconditions.} A hold in \textsc{queued} with a position unique for the
+book; the profile shows it; an event has been published. Availability is
+unchanged.
+
+\textbf{Alternative flows.} \textbf{A1} a copy became available $\rightarrow$
+\code{409 BOOK\_AVAILABLE}, hold not written. \textbf{A2} the member already holds
+it $\rightarrow$ \code{409 HOLD\_EXISTS} with the existing position. \textbf{A3}
+archived concurrently $\rightarrow$ \code{409 BOOK\_WITHDRAWN}. \textbf{A4} lock
+contention $\rightarrow$ two jittered retries, then \code{503}; the operation is
+idempotent per (member, book), so retrying is safe.
+
+\subsubsection{Detailed use case: UC5 --- Publish a reading list}
+\textbf{Preconditions.} Author signed in; every referenced book exists and is not
+archived.
+
+\textbf{Postconditions.} The list exists with the author as owner, items in the
+submitted order, the chosen visibility, and pending invitations recorded. It
+appears in discovery for exactly the viewers its visibility admits.
+
+\textbf{Alternative flows.} \textbf{A1} no items $\rightarrow$ \code{400
+EMPTY\_LIST}, saved as a draft. \textbf{A2} an archived book among the items
+$\rightarrow$ reported by identifier, publish refused, nothing silently dropped.
+\textbf{A3} a viewer attempts an edit $\rightarrow$ \code{403}; reaching this path
+implies a crafted request. \textbf{A4} visibility is downgraded while a stranger
+views $\rightarrow$ the next request is refused; no cache is served.
+
+\subsection{Error Conditions and Exception Handling}
+{\footnotesize
+\begin{longtable}{@{}L{1.0cm} L{3.5cm} L{3.2cm} L{7.0cm}@{}}
+\caption{Error conditions, detection, and handling.}\label{tab:errors}\\
+\toprule
+\tabhead{ID} & \tabhead{Error condition} & \tabhead{Detection} &
+\tabhead{Handling and feedback} \\
+\midrule
+\endfirsthead
+\toprule
+\tabhead{ID} & \tabhead{Error condition} & \tabhead{Detection} &
+\tabhead{Handling and feedback} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+ER1 & Hold on a book with a copy available & availability re-read inside the locked
+transaction & \code{409 BOOK\_AVAILABLE}; offer a direct borrow; nothing written \\
+
+ER2 & Duplicate live hold & partial unique index on (member, book) & \code{409
+HOLD\_EXISTS} with the existing position \\
+
+ER3 & Issue on an unavailable copy & status check under row lock & \code{409}
+naming the actual status; no loan created \\
+
+ER4 & Member over limit or with dues & policy lookup before insert & \code{409}
+with the blocking rule and the numbers \\
+
+ER5 & Two librarians issue the last copy & \code{SELECT ... FOR UPDATE} serialises
+them & the second sees \textsc{on\_loan} and is refused; never two loans for one
+copy \\
+
+ER6 & Cover of wrong type or oversize & validation before signing, plus a
+post-upload size check & \code{415}/\code{413} before upload completes; no orphan
+object \\
+
+ER7 & Notification provider down & asynchronous send with failure callback &
+hold stays \textsc{ready} and the copy stays reserved; retried with backoff and
+mirrored in-app; the loan transaction is never rolled back \\
+
+ER8 & List mutation without permission & policy predicate in the domain layer &
+\code{403} revealing nothing about the contents \\
+
+ER9 & Private list requested by id & predicate composed into SQL & \code{404}
+rather than \code{403}, so existence is not disclosed \\
+
+ER10 & Database down or query timeout & pool error, 5\,s statement timeout &
+\code{503} with a retry hint; reads degrade to cached pages; writes fail closed \\
+
+ER11 & Expiry sweep runs twice & job records its window and transitions only
+\textsc{ready} holds past expiry & idempotent; a second run changes nothing \\
+
+ER12 & Invalid ISBN submitted & ISBN-13 checksum & \code{400} pinpointing the
+field; record not created \\
+\end{longtable}
+}
+
+% ============================================================
+\section{System Architecture and Design}
+
+\subsection{Architecture Description}
+The system is a \textbf{layered modular monolith}: one deployable behind one load
+balancer, internally partitioned so that each functional area owns its data and
+exposes a narrow service interface.
+
+\begin{figure}[t]
+\centering
+\resizebox{0.94\linewidth}{!}{% ============================================================
+%  architecture.tex -- layered architecture (component view)
+% ============================================================
+\begin{tikzpicture}[x=1cm, y=1cm]
+  \tikzset{
+    cmpn/.style={draw=umlblue, line width=0.5pt, fill=umllight, rectangle,
+        rounded corners=2pt, align=center, font=\tiny, inner sep=2pt},
+    mod/.style={draw=umlsteel, line width=0.5pt, fill=white, rectangle,
+        rounded corners=2pt, align=center, font=\tiny, inner sep=2pt},
+    infra/.style={draw=umlgreen, line width=0.6pt, fill=umlgreenlt, rectangle,
+        rounded corners=2pt, align=center, font=\tiny, inner sep=2pt},
+    band/.style={draw=umlblue!30, line width=0.6pt, fill=umlblue!3,
+        rounded corners=3pt}
+  }
+
+  % ================= clients =================
+  \node[cmpn, minimum width=4.3cm, minimum height=0.8cm] (c1) at (-5.0,9.2)
+        {\textbf{Member web app}\\ student · staff · professor · researcher};
+  \node[cmpn, minimum width=4.3cm, minimum height=0.8cm] (c2) at (0,9.2)
+        {\textbf{Librarian console}\\ catalogue, issue, return, reports};
+  \node[cmpn, minimum width=4.3cm, minimum height=0.8cm] (c3) at (5.0,9.2)
+        {\textbf{Public catalogue}\\ read-only, server-rendered};
+
+  % ================= edge =================
+  \node[cmpn, minimum width=4.3cm, minimum height=0.8cm] (e1) at (-5.0,7.6)
+        {\textbf{Route 53 + AWS WAF}\\ DNS, TLS, rate limiting};
+  \node[cmpn, minimum width=4.3cm, minimum height=0.8cm] (e2) at (0,7.6)
+        {\textbf{CloudFront CDN}\\ static assets, book covers};
+  \node[cmpn, minimum width=4.3cm, minimum height=0.8cm] (e3) at (5.0,7.6)
+        {\textbf{S3 origin}\\ covers, exported reports};
+
+  % ================= application layer =================
+  \node[band, minimum width=14.9cm, minimum height=2.0cm] at (0,5.6) {};
+  \node[font=\scriptsize\bfseries, text=umlblue] at (-6.0,6.35) {Application};
+  \node[mod, minimum width=4.4cm, minimum height=0.85cm] (a1) at (-4.8,5.25)
+        {\textbf{React Server Components}\\ pages, forms, tables};
+  \node[mod, minimum width=4.4cm, minimum height=0.85cm] (a2) at (0,5.25)
+        {\textbf{Route handlers / actions}\\ JSON API, validation};
+  \node[mod, minimum width=4.4cm, minimum height=0.85cm] (a3) at (4.8,5.25)
+        {\textbf{Middleware}\\ session, RBAC guard, rate limit};
+
+  % ================= domain modules =================
+  \node[band, minimum width=14.9cm, minimum height=3.1cm] at (0,2.55) {};
+  \node[font=\scriptsize\bfseries, text=umlblue] at (-6.0,3.85) {Domain modules};
+  \foreach \x/\n in {-6.2/Catalogue, -3.1/Circulation, 0/Holds \& queue,
+                     3.1/Reading lists, 6.2/Profiles}{%
+    \node[mod, minimum width=2.55cm, minimum height=0.72cm] at (\x,3.30) {\n};}
+  \foreach \x/\n in {-6.2/Discovery, -3.1/Analytics, 0/Media,
+                     3.1/Notifications, 6.2/Identity \& RBAC}{%
+    \node[mod, minimum width=2.55cm, minimum height=0.72cm] at (\x,2.20) {\n};}
+
+  % ================= data access =================
+  \node[cmpn, minimum width=4.4cm, minimum height=0.75cm] (d1) at (-4.8,0.55)
+        {\textbf{Repositories}\\ parameterised SQL, cursors};
+  \node[cmpn, minimum width=4.4cm, minimum height=0.75cm] (d2) at (0,0.55)
+        {\textbf{Unit of work}\\ transactions, row locks};
+  \node[cmpn, minimum width=4.4cm, minimum height=0.75cm] (d3) at (4.8,0.55)
+        {\textbf{Migrations}\\ schema, indexes};
+
+  % ================= infrastructure =================
+  \node[infra, minimum width=2.6cm, minimum height=0.9cm] (i3) at (-6.0,-1.75)
+        {\textbf{S3 media}\\ covers, exports};
+  \node[infra, minimum width=2.6cm, minimum height=0.9cm] (i1) at (-3.0,-1.75)
+        {\textbf{RDS PostgreSQL 16}\\ primary};
+  \node[infra, minimum width=2.6cm, minimum height=0.9cm] (i2) at (0,-1.75)
+        {\textbf{Read replica}\\ search, analytics};
+  \node[infra, minimum width=2.6cm, minimum height=0.9cm] (i4) at (3.0,-1.75)
+        {\textbf{SQS / EventBridge}\\ hold, overdue jobs};
+  \node[infra, minimum width=2.6cm, minimum height=0.9cm] (i5) at (6.0,-1.75)
+        {\textbf{SES}\\ email notices};
+
+  % ================= connectors =================
+  \draw[->, umlgrey, line width=0.5pt] (c1.south) -- (e1.north);
+  \draw[->, umlgrey, line width=0.5pt] (c2.south) -- (e2.north);
+  \draw[->, umlgrey, line width=0.5pt] (c3.south) -- (e3.north);
+  \draw[->, umlgrey, line width=0.5pt] (e1.south) -- (a1.north);
+  \draw[->, umlgrey, line width=0.5pt] (e2.south) -- (a2.north);
+  \draw[->, umlgrey, line width=0.5pt] (e3.south) -- (a3.north);
+
+  \draw[->, umlgrey, line width=0.5pt] (-4.8,4.82) -- (-4.8,4.10);
+  \draw[->, umlgrey, line width=0.5pt] (0,4.82) -- (0,4.10);
+  \draw[->, umlgrey, line width=0.5pt] (4.8,4.82) -- (4.8,4.10);
+
+  \draw[->, umlgrey, line width=0.5pt] (0,1.00) -- (0,0.93);
+  \draw[->, umlgrey, line width=0.5pt] (-4.8,1.84) -- (-4.8,0.93);
+  \draw[->, umlgrey, line width=0.5pt] (4.8,1.84) -- (4.8,0.93);
+
+  % data-access -> infrastructure "bus"
+  \foreach \x in {-4.8,0,4.8}{%
+    \draw[umlgrey, line width=0.5pt] (\x,0.175) -- (\x,-0.85);}
+  \draw[umlgrey, line width=0.5pt] (-6.0,-0.85) -- (6.0,-0.85);
+  \foreach \x in {-6.0,-3.0,0,3.0,6.0}{%
+    \draw[->, umlgrey, line width=0.5pt] (\x,-0.85) -- (\x,-1.30);}
+\end{tikzpicture}}
+\caption{Architecture. Requests descend through edge, application, domain modules
+and a single data-access layer; asynchronous work leaves the request path through
+the queue (dashed).}
+\label{fig:arch}
+\end{figure}
+
+\textbf{Modules.} \emph{Identity \& access} owns accounts, sessions, roles and the
+policy predicates (\code{canView}, \code{canEdit}, \code{canIssue}) and knows nothing
+about books. \emph{Catalogue} is sole writer of works, editions and copies
+(\code{search}, \code{availability}, \code{mergeWorks}); \emph{Circulation} owns loans,
+renewals, returns, fines and loan policy; \emph{Holds} owns the queue (\code{place},
+\code{position}, \code{promote}); \emph{Reading lists} owns lists, items, collaborators
+and visibility; \emph{Profiles} owns only personal tables and \emph{composes} the rest;
+\emph{Discovery}, \emph{Analytics}, \emph{Media} and \emph{Notifications} serve them.
+
+\textbf{Communication.} Synchronously through typed in-process interfaces with validated
+DTOs --- not HTTP, since both parties share a deployment, and a network hop would add
+latency and a failure mode without adding isolation. Asynchronously through the queue
+for work that must not block a request; events are past-tense facts carrying
+identifiers, so consumers re-read current state rather than act on a stale snapshot.
+
+\textbf{Interface, logic and persistence.} Server components and route handlers call
+the same service functions, so no business rule lives in a component; middleware
+resolves the session and attaches an actor, and policy predicates are called again
+inside the domain services. Client components are restricted to interaction (facets,
+drag-to-reorder, upload progress). Exactly one layer issues SQL: repositories take
+pooled connections and typed parameters, never caller-supplied SQL fragments, and a
+unit-of-work helper opens the transaction, sets isolation and statement timeout, and
+commits or rolls back. Schema changes exist only as forward migrations committed with
+the code.
+
+\textbf{External services and errors.} S3 and CloudFront are reached only through
+Media, which mints short-lived presigned URLs so bytes never traverse the application;
+SES is reached only through Notifications. Recommendations are deterministic and
+in-house (\S7.3): there is no external AI service in the request path, so every
+recommendation is code we wrote and can test. Domain services raise typed errors
+(\code{Conflict}, \code{Forbidden}, \code{ValidationFailed}, \code{Unavailable}) with
+machine-readable codes that route handlers map to HTTP status and the interface renders
+as a sentence; unexpected exceptions are logged with a request identifier and returned
+as \code{500} without internal detail. Every mutation is one transaction, so a failure
+leaves no partial state, and background jobs fail independently without rolling back a
+completed user action.
+
+\subsection{Design Decisions}
+
+\subsubsection{DD1 --- Modular monolith, not microservices}
+\textbf{Alternatives.} (a) Single-tier with no internal boundaries. (b)
+Microservices per area. (c) Modular monolith with enforced boundaries.
+
+\textbf{Selected (c).} For a two-person team on a semester timeline, (b) triples
+the operational surface --- service discovery, inter-service auth, distributed
+transactions across circulation and holds --- for a workload that needs no
+independent scaling. But (a) is what causes defects here: if Holds writes Loans'
+tables, the availability invariant becomes unenforceable.
+
+\textbf{Justification.} Promotions and loans must commit together, which is
+trivial in-process and hard across services. \textbf{Trade-offs.} No independent
+scaling or deployment; a slow query affects all. Extraction stays possible because
+cross-module table access is forbidden from day one.
+
+\subsubsection{DD2 --- Availability derived, with a maintained counter}
+\textbf{Alternatives.} (a) Count copies on every read. (b) A mutable
+\code{available\_count} as the source of truth. (c) Copy status as truth with the
+counter maintained transactionally as a cache.
+
+\textbf{Selected (c).} (a) is correct but turns every result page into an
+aggregation over copies, missing NFR-01. (b) is fast but lets the counter become
+the truth, so one buggy path corrupts availability permanently. (c) keeps the
+invariant checkable: the counter is written only inside the same transaction as
+the status change, and a nightly reconciliation recomputes it.
+
+\textbf{Trade-offs.} Two representations of one fact: every future path that
+changes copy status must touch the counter. Mitigated by a trigger as the single
+choke point plus a test asserting equality after randomised operation sequences.
+
+\subsubsection{DD3 --- PostgreSQL search, not an external engine}
+\textbf{Alternatives.} (a) \code{LIKE}/trigram only. (b) Elasticsearch/OpenSearch.
+(c) PostgreSQL full-text search with a trigram fallback.
+
+\textbf{Selected (c).} (b) is conventional at scale but is a second datastore that
+must be kept consistent --- a dual-write problem --- and cannot join a hold or loan
+transaction. For $10^4$ works and $5\times10^4$ copies, the built-in inverted index
+meets NFR-01.
+
+\textbf{Justification.} The index lives in the same database, so an edit and its
+index update commit together, with no indexing lag and no reconciliation job; one
+backup, one recovery target. \textbf{Trade-offs.} No custom analysers or
+aggregation pipelines, and search traffic loads the primary --- which is why
+NFR-09 pairs with a read replica. A corpus two orders of magnitude larger would
+reopen this.
+
+\subsubsection{DD4 --- Structural privacy in the list model}
+\textbf{Alternatives.} (a) Filter in the application after retrieval. (b) Compose
+the visibility predicate into every query at the repository level. (c) Row-level
+security in PostgreSQL.
+
+\textbf{Selected (b)}, with (c) noted as future hardening. (a) fails the first time
+a new query forgets the filter, and the failure is silent. (b) puts the predicate
+in the only place that builds list queries, so omitting it is visible in review.
+
+\textbf{Trade-offs.} The predicate must be threaded through each new query and
+complex queries get harder to read; we accept verbosity for the guarantee.
+% ============================================================
+%  a4_s7.tex -- section 7: Data Structures, Algorithms, Complexity
+% ============================================================
+
+\section{Data Structures, Algorithms, and Computational Analysis}
+
+\subsection{Data Representation}
+Every entity is a PostgreSQL table with a surrogate \code{bigint} key; natural
+keys (email, ISBN-13, barcode) carry unique constraints. States are enum types, so
+an invalid state cannot be stored. The schema is in third normal form and is shown
+in \figref{fig:erdcat}, covering the catalogue hierarchy; the people,
+circulation and curation tables are described in the text below and in
+\tabref{tab:ds}.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.92\linewidth}{!}{% ============================================================
+%  erd_catalogue.tex -- ER view (a): catalogue and holdings
+% ============================================================
+\begin{tikzpicture}[x=1cm, y=1cm]
+  \tikzset{
+    ent/.style={draw=umlgreen, line width=0.7pt, fill=umlgreenlt,
+        rectangle, rounded corners=1.5pt, align=left, font=\scriptsize,
+        inner sep=3pt, text width=3.15cm},
+    map/.style={draw=umlgreen!65, line width=0.5pt, fill=white,
+        rectangle, align=center, font=\tiny, inner sep=2pt, minimum width=1.55cm}
+  }
+
+  % ---- row 1: work level ----
+  \node[ent] (authors) at (-5.6,7.2)
+    {\textbf{authors}\\[1pt]{\tiny id (PK), name,\\ sort\_name, orcid}};
+  \node[map] (ba) at (-2.8,7.2) {book\_\\authors};
+  \node[ent] (books) at (0,7.2)
+    {\textbf{books}\\[1pt]{\tiny id (PK), title, subtitle,\\
+     pub\_year, language,\\ cover\_key, search\_tsv}};
+  \node[map] (bs) at (2.8,7.2) {book\_\\subjects};
+  \node[ent] (subjects) at (5.6,7.2)
+    {\textbf{subjects}\\[1pt]{\tiny id (PK), name,\\ parent\_id (FK, self)}};
+
+  % ---- row 2: edition level ----
+  \node[ent] (publishers) at (-5.6,2.4)
+    {\textbf{publishers}\\[1pt]{\tiny id (PK), name, city}};
+  \node[ent] (editions) at (0,2.4)
+    {\textbf{editions}\\[1pt]{\tiny id (PK), book\_id (FK),\\
+     publisher\_id (FK), isbn13 (UQ),\\ year, pages, format}};
+
+  % ---- row 3: copy level ----
+  \node[ent] (entries) at (0,-2.6)
+    {\textbf{catalogue\_entries}\\[1pt]{\tiny id (PK), edition\_id (FK),\\
+     barcode (UQ), call\_no,\\ location, status}};
+
+  % ---- relationships (chain through mapping tables) ----
+  \draw[umlgrey, line width=0.55pt] (authors.east) -- (ba.west);
+  \draw[umlgrey, line width=0.55pt] (ba.east)   -- (books.west);
+  \draw[umlgrey, line width=0.55pt] (books.east) -- (bs.west);
+  \draw[umlgrey, line width=0.55pt] (bs.east)   -- (subjects.west);
+
+  \draw[umlgrey, line width=0.55pt] (publishers.east) -- (editions.west);
+  \draw[umlgrey, line width=0.55pt] (books.south) -- (editions.north);
+  \draw[umlgrey, line width=0.55pt] (editions.south) -- (entries.north);
+
+  % ---- multiplicities ----
+  \node[glabel] at (-2.55,7.45) {1};
+  \node[glabel] at (-3.05,7.45) {N};
+  \node[glabel] at (-2.55,6.95) {N};
+  \node[glabel] at (-3.05,6.95) {1};
+  \node[glabel] at (2.55,7.45)  {N};
+  \node[glabel] at (3.05,7.45)  {1};
+  \node[glabel] at (2.55,6.95)  {1};
+  \node[glabel] at (3.05,6.95)  {N};
+
+  \node[glabel] at (-4.35,2.65) {1};
+  \node[glabel] at (-1.35,2.65) {N};
+  \node[glabel] at (0.35,5.15)  {1};
+  \node[glabel] at (0.35,4.10)  {N};
+  \node[glabel] at (0.35,1.05)  {1};
+  \node[glabel] at (0.35,0.10)  {N};
+
+\end{tikzpicture}}
+\caption{Catalogue view: work $\rightarrow$ edition $\rightarrow$ physical copy,
+with many-to-many authorship and subject classification. Holds attach to the work;
+loans attach to a copy.}
+\label{fig:erdcat}
+\end{figure}
+
+
+
+\textbf{The three levels.} \code{books} is the intellectual work --- what readers
+search for and lists reference. \code{editions} is the published form, carrying
+ISBN, publisher and pagination, which is what a citation names. And
+\code{catalogue\_entries} is one physical object with a barcode, call number and
+status, which is the only level at which ``which one is in my hand'' is meaningful
+--- and therefore the only level a loan can reference. Holds attach to the book;
+loans attach to the copy.
+
+\textbf{Everything else.} \code{authors} and \code{subjects} are normalised
+vocabularies, the latter a tree via \code{parent\_id}; \code{book\_authors} carries
+an explicit \code{author\_order} because citation order matters. \code{users} is
+one table with a \code{role} column, since a person holds exactly one role and all
+roles share identity, session and profile behaviour; role-specific policy is data
+in \code{loan\_policies}, not subclasses. \code{loans} stores \code{issued\_at},
+\code{due\_at}, \code{returned\_at} and \code{renewals} --- open loans are those
+with a null return, which makes ``current loans'' a partial-index query rather
+than a status flag that can disagree with the timestamps. \code{holds} stores
+\code{queue\_seq}, status and expiry. Reading lists carry owner, type and
+visibility; contribution is represented twice on purpose --- \emph{content} by
+\code{list\_items.added\_by}, \emph{authority} by \code{list\_collaborators} ---
+because ``who wrote this entry'' and ``who may change this list'' are different
+questions.
+
+\textbf{In memory versus persisted.} A search result row is a projection (id,
+title, authors, year, availability, cover key), not a full aggregate. Writes work
+with full aggregates inside a transaction, which is where invariants must hold.
+Values that are expensive to compute but read constantly --- availability counters,
+daily rollups --- are persisted and reconciled, not recomputed per request.
+
+\textbf{Why not a flat table.} A single \code{books(title, author, copies)} table
+cannot express that three copies of the second edition exist while the first is out
+of print, and cannot hold a queue that survives cancellation without renumbering.
+Normalising to three levels costs one join and buys correctness for holds,
+availability and duplicate detection.
+
+\subsection{Data Structures}
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabularx}{\linewidth}{@{}L{0.9cm} L{2.5cm} L{3.4cm} X@{}}
+\toprule
+\tabhead{ID} & \tabhead{Structure} & \tabhead{Stores / operations} &
+\tabhead{Justification, complexity, alternatives} \\
+\midrule
+DS1 & Composite B-tree \code{holds(book\_id, status, queue\_seq)} & the per-book
+queue; insert, prefix count, head lookup & Position and promotion become bounded
+index range scans, $O(\log|H|)$ for $|H|$ holds on that book. Alternative:
+in-memory sorted list --- lost on restart, unsafe under concurrent writers. \\
+DS2 & Partial unique index on \code{holds(user\_id, book\_id)} for live states &
+the one-live-hold invariant & Makes an invariant a constraint: a concurrent second
+insert fails at the database instead of passing a race-prone check. $O(\log|H|)$. \\
+DS3 & Inverted index (GIN over a weighted \code{tsvector}) & searchable title,
+authors, subjects & Sub-linear retrieval and ranking; cost is proportional to
+matching postings, not corpus size. Alternative: a \code{LIKE} scan --- sequential,
+unranked, $O(N)$. \\
+DS4 & Trigram index (GIN, \code{pg\_trgm}) & typo-tolerant title matching & Catches
+misspellings full-text search misses, over a bounded candidate set. Alternative:
+edit distance over the catalogue, $O(N|s|^2)$ --- too slow per keystroke. \\
+DS5 & Adjacency list + recursive CTE over \code{parent\_id} & subject
+hierarchy & Subtree queries are natural and the tree is edited rarely; depth $\le4$,
+so $O(\text{subtree})$. Alternative: materialised path --- faster reads, more work
+per move. \\
+DS6 & Sparse vector (subject $\rightarrow$ weight) & the recommendation profile &
+A member touches a few subjects, so cosine similarity is $O(d)$ in non-zeros.
+Alternative: dense embedding --- better quality, needs a model we do not have. \\
+\bottomrule
+\end{tabularx}
+\caption{Principal data structures. $|H|$ is the number of holds on one book, $N$
+the catalogue size.}
+\label{tab:ds}
+\end{table}
+
+\subsection{Algorithm Selection and Analysis}
+
+\subsubsection{A1 --- Hold queue placement and position (\emph{central})}
+\textbf{Problem and use.} Maintain a fair queue per title under concurrent
+insertion and answer ``where am I?'' in bounded time (FR-12 to FR-15).
+\textbf{Input/output.} Member and book identifiers in; a hold identifier and
+integer position, or a typed conflict, out. \textbf{Assumptions.} FIFO by arrival;
+at most one live hold per member per title; sequences never reused.
+
+\begin{algorithm}[H]
+\caption{Place a hold and compute its position}
+\begin{algorithmic}[1]
+\Require member $u$, book $b$
+\State begin transaction
+\State $row \gets$ \Call{SelectForUpdate}{availability, $b$}
+\If{$row = \varnothing$ or $row.archived$} \Return \textsc{conflict}(book) \EndIf
+\If{$row.available > 0$} \Return \textsc{conflict}(BOOK\_AVAILABLE) \EndIf
+\If{\Call{LiveHoldExists}{$u,b$}} \Return \textsc{conflict}(HOLD\_EXISTS) \EndIf
+\State $seq \gets$ \Call{NextSeq}{$b$} \Comment{monotone per book}
+\State \Call{Insert}{holds, $u$, $b$, $seq$, \textsc{queued}, $now$}
+\State $pos \gets$ \Call{CountQueued}{$b$, $\le seq$} \Comment{index range scan}
+\State commit;\quad \Call{Publish}{hold.placed}
+\State \Return $(holdId, pos)$
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{Why this algorithm.} The queue is a total order on \code{queue\_seq} whose
+only operations are \emph{append} and \emph{count a prefix}. A monotone counter
+plus a composite index is therefore exactly sufficient --- no stored positions to
+maintain.
+
+\textbf{Correctness intuition.} Two invariants. \emph{(I1) Uniqueness}:
+\code{queue\_seq} is unique among live holds of a book, guaranteed by allocating it
+while holding the book's availability row lock. \emph{(I2) Monotonicity}: $seq$ only
+increases, so counting holds with $seq' \le seq$ yields exactly the members ahead
+plus one. Cancelled holds leave the set, so later positions improve --- the intended
+behaviour. Because sequences are never reused, a stale position can never point at
+a different member.
+
+\textbf{Complexity.} Sequence allocation is $O(1)$ amortised with a cached counter
+or $O(\log|H|)$ from the index; the duplicate check and prefix count are each
+$O(\log|H|)$; the insert is $O(\log|H|)$. Total $O(\log|H|)$ time, $O(1)$ extra
+space. Promotion selects the minimum live \code{queue\_seq}, which the composite
+index returns as the first entry of a range scan.
+
+\textbf{Alternatives rejected.} (a) An explicit \code{position} column shifted on
+cancel: $O(|H|)$ writes per cancellation and the shifts race with readers. (b) An
+in-memory priority queue: lost on restart, not shared between instances. (c)
+Ordering by timestamp: two holds in the same millisecond become ambiguous, so the
+order is not total.
+
+\subsubsection{A2 --- Catalogue search and ranking}
+\textbf{Problem.} Return relevant books for a query combined with facet filters in
+$\le 300$\,ms (FR-04, FR-05). \textbf{Steps.} Normalise the query into a
+\code{tsquery}; evaluate a GIN bitmap scan over the weighted \code{tsvector};
+intersect with B-tree bitmap scans for each active facet; rank survivors by
+$w_1\,\text{ts\_rank\_cd} + w_2\,\text{availability} + w_3\,\text{recency}$;
+paginate by keyset. If fewer than three rows survive, run a trigram similarity
+fallback on the title.
+
+\textbf{Why appropriate.} Bitmap intersection is what keeps a filtered search a
+single index-backed plan rather than a post-filter in application code.
+
+\textbf{Complexity.} With $|Q|$ terms and postings $P_t$, retrieval is
+$O(\sum_{t\in Q}|P_t|)$; facet intersections add $O(\sum_i|B_i|)$; ranking is
+$O(R\log R)$. Space is the inverted index. A very common term degenerates towards a
+scan, which is why the fallback is bounded and the result window capped.
+
+\subsubsection{A3 --- Hybrid recommendation with diversification}
+\textbf{Problem and use.} Up to $k$ relevant, varied books per member, each with a
+justification (FR-23).
+
+\textbf{Steps.} Build the profile $P$ from subjects and authors. If $|P|<3$, return subject-level trends (cold start). Otherwise generate candidates $C$ from subject neighbours, author affinity, co-borrow and trend, minus what the member has read; score each $b\in C$ as $s(b)=w_1\cos(P,\text{profile}(b))+w_2\log(1+\text{loans}_{90d}(b))$; keep the top $3k$; then select greedily for diversity, choosing $\arg\max_{b}[\lambda s(b)-(1-\lambda)\max_{r\in R}\text{sim}(b,r)]$ until $k$ items are chosen or the pool is empty.
+
+\textbf{Correctness intuition.} A heuristic ranker, not an optimiser, and we do not
+claim otherwise. What is checkable: every returned item has a defined score; the
+reason is derived from the dominant term rather than invented; the cold-start
+branch is total, so the surface is never empty.
+
+\textbf{Complexity.} Candidate generation is $O(|P|\cdot\bar{p})$; scoring is
+$O(|C|d)$; MMR is $O(k^2|C|)$ naively, bounded to $O(k^3)$ by truncating to the
+top $3k$ first, with $k=10$. Space $O(|C|)$.
+
+\textbf{Alternatives.} Content-based only ignores collective behaviour and
+recommends near-duplicates of what the reader just finished. Collaborative only
+fails on a new catalogue and a new member, and offers no explanation. The hybrid
+degrades gracefully in both directions.
+
+\subsubsection{A4 --- Duplicate detection on catalogue import}
+\textbf{Problem and use.} Decide whether an incoming record duplicates one held
+(FR-07, FR-08), chiefly when seeding from Open Library.
+
+\textbf{Steps.} Normalise identifiers (strip separators, map ISBN-10 to ISBN-13).
+An exact ISBN-13 match is a duplicate. Otherwise build a blocking key from
+(normalised title prefix, first author surname) to restrict candidates, compute
+trigram similarity on title and surname, and above a threshold flag a
+\emph{probable} duplicate for librarian confirmation --- never an automatic merge.
+\textbf{Why appropriate.} Blocking is what makes comparison affordable; without it
+the algorithm is quadratic.
+
+\textbf{Complexity.} With $B$ blocks of average size $\bar{b}$, comparisons are
+$O(\sum_i \bar{b}_i^2)$, each linear in string length; unblocked, $O(N^2)$. The
+threshold is conservative because a false positive merges two distinct books ---
+worse than a false negative, which leaves work for a librarian.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabularx}{\linewidth}{@{}L{2.4cm} L{3.6cm} L{3.4cm} L{1.3cm} X@{}}
+\toprule
+\tabhead{Algorithm} & \tabhead{Purpose} & \tabhead{Time} & \tabhead{Space} &
+\tabhead{Justification} \\
+\midrule
+A1 Queue placement & fair FIFO queue with position & $O(\log|H|)$ & $O(1)$ &
+total order from a monotone counter; no renumbering \\
+A2 Search \& rank & relevant catalogue results &
+$O(\sum_t|P_t| + R\log R)$ & $O(\sum_t|P_t|)$ & one index-backed plan for text
+and facets \\
+A3 Recommendation & personalised, varied suggestions & $O(|C|d + k^2|C|)$ &
+$O(|C|)$ & graceful cold start; every item explainable \\
+A4 Duplicate detection & prevent duplicate records &
+$O(N^2)$ naive, $O(\sum\bar{b}_i^2)$ blocked & $O(B)$ & blocking makes the
+realistic case cheap \\
+\bottomrule
+\end{tabularx}
+\caption{Complexity summary. $P_t$ postings per term, $R$ returned rows, $C$
+candidates, $d$ non-zero profile dimensions, $k$ requested items.}
+\label{tab:alg}
+\end{table}
+
+\paragraph{Model-based versus deterministic capability.}
+The system contains no external AI service in the request path: every algorithm
+above is deterministic code written by the team and covered by tests. A future
+embedding-based recommender would sit behind \code{RecommendationStrategy}, be
+validated against this deterministic baseline on a fixed evaluation set, and fall
+back to A3 when unavailable. We state this explicitly because the assignment asks
+us to distinguish the two, and today there is nothing model-based to distinguish.
+
+\subsection{Computational Theory and Complexity}
+
+\subsubsection{C1 --- Indexing and search: B-tree versus inverted index}
+A B-tree maintains a total order and answers equality and range predicates in
+$O(\log n)$; an inverted index maps terms to postings and answers \emph{containment}
+predicates in time proportional to the matching postings rather than the corpus.
+The project uses both, for different access paths: B-trees for identity and
+ordering (\code{queue\_seq}, \code{isbn13}, \code{barcode}, \code{due\_at}),
+inverted indexes for text.
+
+The consequence is that index choice is a query-planning concern, not schema
+decoration. The composite index on \code{(book\_id, status, queue\_seq)} serves the
+queue only because the leading column is the equality predicate; reverse the order
+and the plan degrades to a scan. We therefore verify with \code{EXPLAIN (ANALYZE)}
+that intended indexes are used, rather than assuming that adding one helps.
+Selectivity matters too: filtering on a subject covering 60\% of the catalogue is
+cheaper after retrieval than through the index.
+
+\emph{Limitations.} The index is not distributed; it must fit the primary and
+replica, and high write rates make GIN maintenance costly.
+
+\subsubsection{C2 --- Queues, ordering and amortised cost}
+A FIFO queue offers \emph{enqueue} and \emph{dequeue}; ours adds \emph{position},
+which is the operation that constrains the representation. Storing an explicit rank
+makes \emph{position} $O(1)$ but removing from the middle $O(n)$; storing only a
+monotone key makes both $O(\log n)$ and is our choice.
+
+Cancellation makes this concrete. Eager renumbering matches a naive mental model
+but costs $O(n)$ writes per cancellation on a constantly-read table. Lazy ranking
+leaves gaps and computes the reported position by a count. Observable behaviour is
+identical; write amplification is not.
+
+\emph{Limitations.} Position is a snapshot: others may cancel between reads, so a
+number can improve with no action by the reader. We display ``position 4 of 6'',
+honest about both.
+
+\subsubsection{C3 --- Concurrency, transactions and isolation}
+Two invariants are threatened by concurrent execution: at most one loan per copy,
+and at most one live hold per member per book. Both are handled by locking the row
+the invariant is \emph{about} (\code{SELECT ... FOR UPDATE} on the copy or the
+book's availability row) rather than by check-then-act, which is racy below
+serialisable isolation. The partial unique index adds a database-level guarantee,
+so a coding error surfaces as a constraint violation rather than silent
+duplication. Where possible we express invariants declaratively: an exclusion
+constraint on \code{loans(entry\_id, tstzrange)} prevents overlapping open loans
+with no application logic at all.
+
+\emph{Limitations.} Row locks serialise writers on a hot title --- acceptable,
+since the critical section is two statements. Analytics run on the replica so they
+never hold locks on the primary.
+% ============================================================
+%  a4_s8_9.tex -- section 8.4 (Project 4 only) and section 9
+% ============================================================
+
+\section{Project-Specific Technical Analysis}
+
+\noindent\emph{Only \S8.4 --- the subsection for our assigned project --- is
+completed, as Instruction~2 requires. Subsections 8.1--8.3 concern Projects 1--3
+and are intentionally omitted.}
+
+\subsection{Project 4: Ashoka's Library Management and Book Discovery System}
+\label{sec:proj4}
+
+\subsubsection{1. Representing users, books, authors, subjects, editions, loans,
+holds, lists and contributions}
+\textbf{Users} are one table with a \code{role} enum (\textsc{student},
+\textsc{professor}, \textsc{researcher}, \textsc{staff}, \textsc{librarian}) rather
+than a table per role: a person holds exactly one role, and all roles share identity,
+session and profile behaviour; role-specific loan policy is data keyed by role.
+\textbf{Books} is the work, while \code{authors} and \code{subjects} are normalised
+vocabularies joined through \code{book\_authors} (which carries \code{author\_order},
+because citation order matters) and \code{book\_subjects}; \code{editions} carries
+the ISBN and publisher.
+
+\textbf{Loans} reference a \emph{copy} and a member with
+\code{issued\_at}/\code{due\_at}/\code{returned\_at}/\code{renewals}; open loans are
+those with a null return. \textbf{Holds} reference a \emph{title} and a member with
+\code{queue\_seq}, status and expiry. \textbf{Lists} carry owner, type and
+visibility. \textbf{Contributions} are represented twice, deliberately: \emph{content}
+by \code{list\_items.added\_by} and \emph{authority} by
+\code{list\_collaborators(permission)}. Conflating them would make ``who wrote this
+entry'' indistinguishable from ``who may change this list''.
+
+\subsubsection{2. Distinguishing a book, its editions and catalogue entries}
+This distinction is the backbone of the schema (\figref{fig:erdcat}). A \textbf{book}
+(\code{books}) is the intellectual work --- title, subtitle, original year, language,
+description, subjects, cover key and the derived \code{search\_tsv}; \emph{The Left
+Hand of Darkness} is one book regardless of printing, and everything a reader searches
+and every list reference points here. An \textbf{edition} (\code{editions}) is a
+published form: book, publisher, edition statement, ISBN-13 (unique when present),
+year, pages and format. This is what a citation names and an order identifies, and
+editions differ in pagination, which matters when a course assigns specific pages. A
+\textbf{catalogue entry} (\code{catalogue\_entries}) is one physical copy: edition,
+barcode (unique), call number, location, acquisition date, condition and status
+(\textsc{available}, \textsc{on\_loan}, \textsc{reserved}, \textsc{lost},
+\textsc{withdrawn}). Only here is ``which one is in my hand'' meaningful, so only here
+can a loan attach. Consequently holds attach to the book, loans attach to the copy,
+and availability is reported per edition and aggregated to the book --- which is what
+lets a reader queue for a title while the system reserves a specific object.
+
+\subsubsection{3. Organisation and indexing of the searchable catalogue}
+One structure per access path; availability is included because the brief requires
+filtering on it.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabularx}{\linewidth}{@{}L{2.6cm} L{5.0cm} X@{}}
+\toprule
+\tabhead{Access path} & \tabhead{Structure} & \tabhead{Why} \\
+\midrule
+Title, free text & GIN over weighted \code{tsvector} (title A, authors B,
+subjects C) & weighted ranking; sub-linear retrieval \\
+Title, typos & GIN trigram on \code{books.title} & fallback when full-text returns
+too few rows \\
+Author & B-tree on \code{authors.name} + join via \code{book\_authors} & exact and
+prefix matching on a small vocabulary \\
+Subject & B-tree on \code{book\_subjects(subject\_id)} & subject browsing is an
+equality predicate on a join table \\
+Publication year & B-tree on \code{books.pub\_year} & range predicate; also feeds
+the year facet histogram \\
+Availability & B-tree on \code{books.available\_count} & ``available now'' is a
+range predicate on a maintained counter \\
+Recency / paging & B-tree on \code{(created\_at DESC, id)} & stable keyset
+pagination instead of \code{OFFSET} \\
+\bottomrule
+\end{tabularx}
+\caption{Index strategy.}
+\label{tab:index}
+\end{table}
+
+Two rules apply. \emph{Facets are predicates in the same query}, never a post-filter
+over materialised results, so a filtered search costs about the same as an
+unfiltered one. And \emph{every index is justified by a plan}: we check with
+\code{EXPLAIN (ANALYZE)} that it is used, because a composite index whose leading
+column does not match the predicate still costs on every write.
+
+\subsubsection{4. Adding, updating and removing entries; incomplete and duplicate
+records}
+\textbf{Adding.} Librarian creates a work, then editions, then copies. Validation is
+layered: the form rejects malformed input, the domain enforces rules (at least one
+author, plausible year, ISBN-13 checksum), and the database holds the last line
+(unique ISBN-13 per edition, unique barcode, non-negative counts).
+\textbf{Updating.} Edits are audited with a before/after diff (FR-26) and the search
+vector is regenerated by trigger, so a corrected title is immediately findable.
+\textbf{Removing.} Nothing with history is deleted: a copy becomes
+\textsc{withdrawn}, a work is \emph{archived}, which hides it from search and
+refuses new holds and list additions while preserving loans, holds and list
+references.
+
+\textbf{Incomplete records.} A record may lack a cover, subtitle or ISBN (older
+material). Incompleteness must be \emph{visible}, not blocking: such records are
+flagged \emph{needs review}, remain searchable, and appear on the librarian
+dashboard. Mandatory fields are deliberately minimal --- title, at least one author,
+at least one subject --- because a stricter rule would prevent cataloguing exactly
+the material that most needs it.
+
+\textbf{Duplicates.} Found by A4 (\S7.3): normalised ISBN first, then trigram
+similarity on blocked candidate pairs. The system never merges automatically; it
+presents candidates and a librarian confirms. A merge reparents editions, rewrites
+list items and is audited; the losing work is archived, not deleted, so old links
+still resolve.
+
+\subsubsection{5. Borrowing records: availability, dates, returns, overdue items}
+Every transition is one transaction. \textbf{Issue} (W2) locks the copy, verifies
+availability and policy, writes the loan with a role-dependent due date, sets the copy
+\textsc{on\_loan} and decrements the counter. \textbf{Renew} is permitted only if the
+loan is open, not overdue, under the renewal limit and \emph{no hold is pending} --- a
+renewal must not starve the queue. \textbf{Return} sets \code{returned\_at}, computes
+any fine from the policy rate and overdue days, and either frees the copy or marks it
+\textsc{reserved} for the queue head.
+
+\textbf{Due dates are stored, not derived} from \code{issued\_at}, so a policy change
+does not retroactively alter existing loans. \textbf{Overdue} is derived
+(\code{returned\_at IS NULL AND due\_at < now}) \emph{and} materialised by a nightly
+sweep that also drives reminders, because a value computed only on read cannot trigger
+a notification; the sweep reconciles the two, so ``overdue'' cannot mean one thing on
+the reader's page and another in the report.
+
+\subsubsection{6. Holds: queue maintenance, ordering and notification}
+\textbf{Placement.} Accepted only when no copy is available (FR-12); otherwise the
+reader is offered a direct borrow. The next monotone \code{queue\_seq} is allocated
+inside a transaction holding the book's availability row lock, so two simultaneous
+requests cannot receive the same sequence.
+
+\textbf{Ordering and cancellation.} Strict FIFO by \code{queue\_seq} --- no priority
+score, because a fair queue is defensible to a reader in one sentence --- and a partial
+unique index on \code{(member, book)} for live states stops one member occupying two
+places. Cancellation marks the hold \textsc{cancelled} and excludes it from position
+counts, so later positions improve implicitly with no renumbering and no write storm on
+a read-hot table (C2).
+
+\textbf{Promotion and notification.} On return the copy is reserved for the smallest
+\code{queue\_seq}, that hold becomes \textsc{ready} with a 72-hour expiry, and expiry
+releases the reservation and promotes the next member. Promotion is one transaction
+touching loan, copy, hold and outbox together, so ``reserved for you'' cannot exist
+without a hold that says so. \code{hold.ready} is published after commit; a worker
+sends email via SES and writes an in-app notice. Delivery failure is retried and never
+rolls back the promotion --- the copy stays reserved, the safer failure direction ---
+and position is shown on every visit, so a member does not depend on email.
+
+\subsubsection{7. Course lists, multiple contributors, ownership and permissions}
+A course list is a reading list with \code{list\_type = COURSE} and optional course
+and term, not a separate entity: it needs everything a list needs and the only
+differences are metadata and default visibility.
+
+\textbf{Ownership.} Exactly one owner. Only the owner changes visibility, transfers
+ownership or deletes the list --- a deliberate asymmetry: editors improve content
+without being able to widen the audience.
+
+\textbf{Contributors.} \code{list\_collaborators(list\_id, user\_id, permission,
+invited\_by, accepted\_at)}; \textsc{editor} adds, removes, reorders and annotates,
+\textsc{viewer} reads. Invitations are accepted explicitly, so a list cannot be
+pushed into someone's profile without consent. Items record \code{added\_by}, giving
+attribution without authority.
+
+\textbf{Course behaviour.} A professor may mark one list per course section as
+\emph{authoritative}; students reach it from the course context rather than by
+search, and it is read-only for them regardless of visibility --- seeing a syllabus
+is not permission to edit it.
+
+\subsubsection{8. Sharing and discovering lists; visibility settings}
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabularx}{\linewidth}{@{}L{1.9cm} L{4.2cm} L{3.4cm} X@{}}
+\toprule
+\tabhead{Visibility} & \tabhead{Who can read} & \tabhead{Discovery} &
+\tabhead{Typical use} \\
+\midrule
+\textsc{private} & owner and invited collaborators & never listed & a personal
+to-read pile \\
+\textsc{unlisted} & anyone with the link & not listed, not searchable & sharing
+with a group outside the platform \\
+\textsc{institution} & any signed-in member & listed and searchable by members &
+a course list, a departmental collection \\
+\textsc{public} & anyone, including unauthenticated visitors & on the public
+catalogue & an open resource \\
+\bottomrule
+\end{tabularx}
+\caption{Visibility levels. \textsc{unlisted} exists because ``shared'' and
+``findable'' are different questions.}
+\label{tab:vis}
+\end{table}
+
+\textbf{Enforcement.} The predicate is composed into the SQL of the single
+repository entry point that builds list queries (DD4), and applied to item
+endpoints and cover retrieval for list views. Unauthorised access to a private list
+returns \code{404}, not \code{403}, so its existence is not disclosed. An
+authorisation matrix test covers four visibilities against five roles.
+
+\textbf{Discovery.} Members browse public and institutional lists ranked by recency
+and activity, filtered by subject, type and course. Searching list titles and
+descriptions is separate from searching books, so no aggregate count can reveal a
+private list.
+
+\subsubsection{9. Personal reading profiles}
+The profile is a \emph{read model}: it owns only genuinely personal tables
+(\code{wishlist\_items}, \code{book\_ratings}) and composes the rest through the
+modules that own them --- current loans with due dates and renewal eligibility from
+Circulation; active holds with position, queue length and expiry from Holds;
+reading history from closed loans; lists owned or contributed to from Reading
+lists. Because it composes rather than duplicates, it cannot drift from the truth.
+The cost is several reads per page, acceptable for a page opened occasionally and
+mitigated by a cache invalidated on the member's own mutations.
+
+\textbf{Privacy.} A profile is visible to its owner; other members see a display
+name and public lists only. Borrowing history never appears on a public surface
+(NFR-06): a reading history is sensitive even when no individual loan is.
+
+\subsubsection{10. Recommendations and their limitations}
+The method is A3 (\S7.3): candidates from subject neighbours, author affinity,
+co-borrow and trend; a damped, recency-weighted cosine plus a logarithmic popularity
+prior; diversification by maximal marginal relevance. Reading history is the strongest
+evidence of taste but sparse; the wishlist expresses intent without commitment; ratings
+are the only explicit signal and weigh highest per observation; list activity captures
+curation the member engaged with, which is how a course list influences recommendations
+without anyone declaring an interest. Every result carries a reason derived from its
+dominant term, and its availability.
+
+\textbf{Limitations, stated plainly.} \emph{Popularity bias} --- co-borrow and trend
+favour titles already popular, so the system can reinforce demand unless
+diversification is tuned; we surface a ``less borrowed'' shelf to make the bias
+visible. \emph{Cold start} --- a new member gets subject-level trends, a population
+average. \emph{Coarse taxonomy} --- library subjects are broader than taste; two books
+in ``Philosophy'' may be nothing alike. \emph{Sparse catalogue} --- with a few thousand
+works, co-borrow is thin and content signals dominate. \emph{No negative feedback} ---
+a member cannot say ``not this''; we would rather add that than tune weights we cannot
+yet justify empirically.
+
+\subsubsection{11. Analytics: popular books, curated titles and trends}
+Analytics are precomputed into daily rollups by a job reading the replica, so
+dashboards never aggregate over the primary at peak.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabularx}{\linewidth}{@{}L{3.0cm} L{5.0cm} X@{}}
+\toprule
+\tabhead{Measure} & \tabhead{Definition} & \tabhead{Caveat that must accompany it} \\
+\midrule
+Popular books & loans issued per title in the period & popularity of \emph{access},
+not quality; a short-loan textbook outranks a novel nobody finishes \\
+Hold pressure & live holds per available copy, highest ratio first & the strongest
+acquisition signal; unbounded at zero copies, so reported with the copy count \\
+Frequently curated & distinct lists containing a title, capped per list &
+one enthusiast cannot skew it; ten course lists mean something different from ten
+personal lists, so list type is shown \\
+Subject trends & loans and holds aggregated over the subject tree & subtree
+aggregation means a parent equals the sum of its children, which must be stated to
+avoid double counting \\
+Overdue rate & open loans past due over open loans & a management signal, not a
+judgement about readers \\
+\bottomrule
+\end{tabularx}
+\caption{Analytics measures and their caveats.}
+\label{tab:analytics}
+\end{table}
+
+Rollups are keyed by \code{(day, subject)} and \code{(day, book)} and recomputed
+idempotently over a trailing window, so a late return corrects history instead of
+being lost.
+
+\subsubsection{12. Cover images and other uploaded resources}
+\textbf{Database versus object storage.} The database stores metadata ---
+\code{object\_key}, MIME type, byte size, dimensions, checksum, uploader --- and
+never the bytes. \textbf{Upload.} The browser requests a presigned PUT; Media
+validates the declared type and size, derives a content-addressed key
+(\code{covers/<bookId>/<sha256>.<ext>}) and returns a URL valid for minutes. The
+client uploads directly to S3, so bytes never traverse the application server; a
+callback verifies the stored object and deletes it on mismatch. \textbf{Delivery.}
+Reads go through CloudFront with a long cache lifetime; because the key is
+content-addressed, replacing a cover yields a new URL and needs no invalidation.
+
+\textbf{Why not \code{bytea}.} Image payloads inflate the write-ahead log, bloat
+backups and compete with index pages for the buffer cache, directly threatening
+NFR-01. Object storage gives cheap durability and CDN delivery. Exported reports and
+generated list PDFs follow the same rule, with lifecycle policies for expiry.
+
+\subsubsection*{The distinction the brief asks us to preserve}
+\textbf{Catalogue availability} is a property of copies: how many are on the shelf
+now --- derived, cached, reconciled. \textbf{Borrowing records} are history: who had
+which copy, with what due date and fine, immutable once closed. \textbf{Hold queues}
+are \emph{future demand}: who waits and in what order. No query may infer one from
+another --- which is why availability is not simply ``copies minus open loans'',
+since a copy reserved for a queue head is neither available nor borrowed. Shared
+lists are represented by three separate facts (owner, collaborator rows,
+visibility) and enforced in one place, with an authorisation matrix test as
+evidence that enforcement matches representation.
+
+% ============================================================
+\section{AI-Assisted Software Development Life Cycle}
+
+The team used an AI assistant throughout this design phase. Below we separate
+planned use (for the build) from use that has already happened (for this document),
+and record what was kept and what was rejected after checking.
+
+\subsection{AI Use Across SDLC Phases}
+The assistant was used for requirements engineering (stakeholders, ambiguities and
+edge cases), system analysis (candidate use cases, workflows and error conditions),
+architecture (layering options and a critique of the monolith), data structures and
+algorithms (queue representations and complexity bounds), test design (boundary and
+race conditions), debugging (\LaTeX/TikZ compile failures) and documentation. Support
+for implementation boilerplate, UI/UX layout exploration and evaluation of measured
+results is \emph{planned} for the build phase. Every output was validated against the
+brief or re-derived by hand before acceptance; \S9.4 records the tool, task, validation
+and decision for each instance.
+
+\subsection{Problem Decomposition and Design Questions}
+\textbf{Representative prompt (abridged).}
+\begin{quote}\small\itshape
+``We are building a library management and book-discovery system for a university
+as a two-person student team. Requirements: role-based access for five roles; a
+searchable catalogue with availability; holds with queue positions; shared reading
+lists with collaborator permissions and visibility levels; profiles; analytics and
+recommendations. Break this into components and list the ten hardest design
+questions, with trade-offs for each.''
+\end{quote}
+
+\textbf{Components suggested.} Identity, Catalogue, Circulation, Holds, Lists, Profiles,
+Recommendations, Analytics, Media and Notifications --- \emph{retained}, since the split
+matches our six functional areas plus implementation separations. \emph{Changed:} the
+model placed availability computation in Catalogue only; we also put counter maintenance
+in Circulation's write path, since issues and returns are what change it.
+\emph{Questions retained:} queue ordering and cancellation, derived versus stored
+availability, where visibility is enforced, duplicate detection and cold start.
+
+\textbf{Suggestions rejected.} Elasticsearch (dual-write problem, cannot join a hold
+transaction --- DD3); integer queue position renumbered on cancel ($O(n)$ writes on a
+read-hot table --- A1, C2); a table per role (one table plus policy keeps role changes
+cheap); auto-merge above a similarity threshold (a false merge is destructive --- A4).
+
+\textbf{An important issue the tool missed.} Its availability was binary
+(available/borrowed), which makes ``a returned copy goes to the front of the queue''
+unrepresentable: such a copy is neither available nor on loan. We introduced the
+\textsc{reserved} copy state and made return-to-queue a distinct transition --- the
+largest correction we made, and one that came from reading the brief rather than the
+model.
+
+\subsection{Comparison of Design Alternatives}
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabularx}{\linewidth}{@{}L{1.9cm} L{3.2cm} L{3.2cm} X@{}}
+\toprule
+\tabhead{Decision} & \tabhead{Alternative A} & \tabhead{Alternative B} &
+\tabhead{Comparison and final choice} \\
+\midrule
+Architecture & Single tier, no internal boundaries & Microservices per area &
+A is quickest to write but lets Holds write Loans' tables, making the availability
+invariant unenforceable. B costs distributed transactions for a two-person team.
+\textbf{Chosen:} modular monolith (DD1). \\
+Database & MongoDB, one document per book & PostgreSQL 16 & A fits a book document
+naturally but makes queueing, partial unique constraints and cross-entity
+reporting awkward. B gives exclusion constraints, partial indexes and
+transactional queueing. \textbf{Chosen:} PostgreSQL (DD2, DD3). \\
+Data storage & Images as \code{bytea} & S3 + CloudFront & A keeps one system but
+inflates the WAL and backups and competes for buffer cache, threatening NFR-01. B
+adds a second system but is cheaper, durable and cacheable. \textbf{Chosen:} S3 with
+metadata in the database (Q12). \\
+Technology & Django + DRF & Next.js + TypeScript & A gives an ORM and admin free; B
+gives one language across UI and API and server components that render
+permission-checked HTML. Both viable; \textbf{chosen:} Next.js, because
+authorise-before-render becomes structural rather than disciplinary. \\
+\bottomrule
+\end{tabularx}
+\caption{Alternative comparison. Each row records what was checked, not only what
+was chosen.}
+\label{tab:alt}
+\end{table}
+
+\subsection{AI Usage and Validation Log}
+{\footnotesize
+\begin{longtable}{@{}L{1.9cm} L{3.6cm} L{4.2cm} L{4.0cm}@{}}
+\toprule
+\tabhead{Phase} & \tabhead{AI tool / task} & \tabhead{Team validation} &
+\tabhead{Decision / evidence} \\
+\midrule
+\endfirsthead
+\toprule
+\tabhead{Phase} & \tabhead{AI tool / task} & \tabhead{Team validation} &
+\tabhead{Decision / evidence} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Requirements & stakeholders, ambiguities and edge cases from the brief &
+each item mapped to a sentence in the brief; two unsupported stakeholders dropped &
+\textbf{Modified}: the five roles plus the institution \\
+Specification & candidate requirements and failure conditions for holds and loans &
+each row checked against the brief's ``Important'' paragraphs; non-testable rows merged &
+\textbf{Modified}: 26 FRs, one observable behaviour each \\
+Architecture & layering alternatives and a critique of the monolith &
+compared against the one-transaction constraint spanning Hold and Loan &
+\textbf{Accepted with documented trade-off} (DD1) \\
+Algorithms & comparison of queue representations with complexity bounds &
+bounds re-derived by hand; the $O(1)$ position claim confirmed, its $O(n)$ cancellation
+cost rejected & \textbf{Modified}: monotone sequence (A1) \\
+Implementation & TikZ/UML diagram code and a document skeleton &
+every diagram compiled; three defects fixed (missing library, invalid key, colliding
+style name) & \textbf{Accepted after repair}; zero compile errors \\
+Testing & boundary and race-condition test ideas &
+kept only cases expressible against our schema &
+\textbf{Modified}: planned verification (\S4.4), none claimed passing \\
+Documentation & reorganising drafted prose to the assignment's numbering &
+every claim checked; unsupported performance figures removed &
+\textbf{Accepted after editing}; targets labelled assumptions \\
+\bottomrule
+\end{longtable}
+}
+
+\paragraph{Responsible use.} No confidential university data, credentials or personal
+information were submitted to any AI service; the catalogue will be seeded from public
+Open Library data and synthetic accounts. Three risks are noted: \emph{plausible but
+unverifiable claims} (mitigated by labelling every target an assumption and
+re-deriving every complexity bound), \emph{design blind spots} (the reserved-copy
+state is a concrete example), and \emph{code that compiles but is not understood}
+(mitigated by requiring that a team member can explain, and a test can cover, every
+generated line before merge). The team is responsible for every claim here.
+
+\end{document}
+

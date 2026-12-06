@@ -1,0 +1,736 @@
+CS-3810: Design Practices in Computer Science                                          Assignment 4
+
+
+                         Department of Computer Science
+                                        Ashoka University
+       Design Practices in Computer Science: CS-3810
+       Assignment 4: Project Specification and System Analysis
+
+
+     Assignment Type            Group Assignment
+     Maximum Marks              100
+     Submission Format          PDF generated from LATEX
+     Submission Platform        Google Classroom
+     Source Code                Submitted separately through the prescribed GitHub Classroom reposi-
+                                tory, if applicable
+     File Naming                A4_<team-name>.pdf
+
+   Important Instructions
+
+   1. This is a common Assignment 4 for all project groups in DPCS. Every team must follow
+      the same overall structure and answer the common questions with respect to its assigned
+      project.
+
+   2. Complete only the project-specific subsection corresponding to your assigned project in
+      Section 8. Do not answer the subsections for other projects.
+
+   3. Include the names and roll numbers of all team members, the assigned project title, and
+      the project repository link (if available).
+
+   4. The submission must be prepared in LATEX and submitted as a compiled PDF.
+
+   5. This assignment focuses on project specification, system analysis, and initial technical
+      design. It does not replace implementation deliverables. Detailed implementation planning,
+      testing, and development activities will be addressed in subsequent assignments.
+
+   6. Clearly distinguish requirements stated in the project description from assumptions intro-
+      duced by your team.
+
+   7. Every proposed data structure, algorithm, architectural component, and AI-enabled feature
+      must be justified in the context of your project.
+
+   8. AI tools must be used, but the team is responsible for checking and explaining all submitted
+      material. Disclose the AI tool used and the significant AI assistance as described in
+      Section 9.
+
+
+1 Purpose and Expected Outcome
+The purpose of this assignment is to translate the assigned project overview into a clear, structured,
+and technically justified initial software specification. The assignment should demonstrate that
+the team understands the problem, its intended users, the expected system behaviour, and the
+computational concepts required to build the application.
+   By completing this assignment, each team should establish:
+• the problem being addressed and the motivation for the proposed application;
+• the intended users, their goals, and the main interactions with the system;
+
+
+                                                  1
+CS-3810: Design Practices in Computer Science                                         Assignment 4
+
+
+• the functional and non-functional requirements;
+• the expected behaviour of the system, including invalid inputs and exceptional situations;
+• a high-level architecture and the responsibilities of its major modules;
+• the data structures, algorithms, and computational concepts relevant to the project;
+• a plan for using AI assistance responsibly across the Software Development Life Cycle (SDLC),
+  including how its outputs will be evaluated and validated.
+    The specification should be sufficiently precise that another development team could understand
+the intended application and identify how its major requirements would be implemented and tested.
+
+
+2 Project Identification
+Provide the following information.
+    Team Name
+    Team Members
+    Roll Numbers
+    Assigned Project
+    Repository Link
+
+
+3 Project Understanding and Problem Formulation
+Describe the assigned project in your own words. Do not merely reproduce the project overview.
+   Address the following:
+1. What real-world or educational problem does the application aim to solve?
+
+2. Why is this problem important, and what limitations of existing or conventional approaches
+   motivate the proposed system?
+
+3. Who are the main stakeholders and intended users?
+
+4. What are the principal goals of the application?
+
+5. What is included in the proposed system, and what is outside its intended scope?
+
+6. Identify at least three assumptions that your team is making because the project description does
+   not specify every implementation detail.
+   Conclude this section with a concise problem statement (approximately 150–250 words) and a
+summary of the system’s main objectives.
+
+
+4 Requirements Analysis
+4.1 Stakeholders and User Goals
+Identify the main categories of users and explain what each category expects from the application.
+For each user category, describe:
+• the user’s role and responsibilities;
+• the tasks the user needs to perform;
+• the information or input provided by the user;
+• the output, service, or feedback expected from the system.
+
+
+                                                 2
+CS-3810: Design Practices in Computer Science                                            Assignment 4
+
+
+4.2 Functional Requirements
+Identify the major functions that the application must provide. Express each requirement as a clear
+statement of observable system behaviour. Avoid vague statements such as “the system should be
+user-friendly” or “the system should be fast.”
+    For every major functionality, specify the user action or input, the system processing, the expected
+output, and any relevant constraints or failure conditions.
+    Use the following table as a template. Add rows as required.
+
+  ID         Functionality               Input / User Action             Expected System Be-
+                                                                         haviour
+  FR1
+  FR2
+  FR3
+  FR4
+  FR5
+  FR6
+
+
+4.3 Non-Functional Requirements
+Identify and explain the quality attributes relevant to your application. Consider the following where
+applicable:
+• Performance: response time, processing time, and responsiveness.
+• Reliability: consistent behaviour, fault handling, and recovery.
+• Usability and accessibility: ease of learning, navigation, and inclusive interaction.
+• Scalability: ability to handle increasing users, data, or workload.
+• Security and privacy: authentication, authorisation, data protection, and safe handling of user
+  information.
+• Maintainability and modularity: ease of testing, debugging, and extending the application.
+• Portability and compatibility: supported platforms, browsers, devices, or file formats, as
+  relevant.
+   Provide measurable targets wherever possible. If a target is an assumption rather than a stated
+project requirement, label it as a team assumption.
+
+4.4 Requirement Prioritisation and Traceability
+Classify the major functional requirements as Must Have, Should Have, or Could Have. Explain the
+basis for prioritisation.
+   Provide a small traceability table showing how selected requirements will be tested.
+
+  Req. ID        Requirement                       Planned Verification           Priority
+  FR1
+  FR2
+  FR3
+  FR4
+
+
+
+
+                                                   3
+CS-3810: Design Practices in Computer Science                                         Assignment 4
+
+
+5 System Behaviour and Functional Specification
+5.1 Major System Workflows
+Describe at least three important workflows of your application. For each workflow, explain:
+1. how the workflow is initiated;
+
+2. what input or information is required;
+
+3. the main processing steps performed by the system;
+
+4. the output or state change produced;
+
+5. how the system handles invalid input or an unsuccessful operation.
+    Use a flowchart, sequence diagram, state diagram, or structured pseudocode wherever it improves
+clarity. Diagrams must represent your proposed system rather than a generic workflow.
+
+5.2 Use Cases
+Provide at least four use cases covering important system functions. Include normal and, where
+appropriate, exceptional scenarios.
+
+   Use Case     Actor               Main Steps                      Expected Result
+   UC1
+   UC2
+   UC3
+   UC4
+
+    For at least two use cases, also identify the preconditions, postconditions, and alternative or
+failure flows.
+
+5.3 Error Conditions and Exception Handling
+Identify important invalid inputs, exceptional conditions, and operational failures that may arise in
+your application.
+    For each case, explain how it may occur, how the system detects it, what feedback is presented
+to the user, and whether the operation is cancelled, retried, or recovered.
+
+   ID        Error Condition                Detection               Handling / User Feed-
+                                                                    back
+   ER1
+   ER2
+   ER3
+   ER4
+
+
+6 System Architecture and Design
+Propose a high-level architecture for your application. The architecture should divide the system
+into meaningful modules or layers with clearly defined responsibilities and interactions.
+
+
+
+
+                                                 4
+CS-3810: Design Practices in Computer Science                                          Assignment 4
+
+
+6.1 Architecture Description
+Include an architecture diagram and explain:
+1. the major modules or layers of the system and the responsibility of each;
+
+2. how the modules communicate, interact, and exchange data;
+
+3. how user-interface concerns are separated from core application logic;
+
+4. how data access and persistence are handled, including which components are responsible for
+   storing, retrieving, and updating information;
+
+5. where external services or AI components, if any, fit into the architecture and how the application
+   interacts with them;
+
+6. how errors and failures are communicated and handled across modules.
+    Focus on the organisation and interaction of system components. Detailed data models, data
+structures, and algorithmic choices should be discussed in the section on Data Structures, Algorithms,
+and Computational Analysis.
+
+6.2 Design Decisions
+Discuss at least two important architecture-level design decisions. These may concern
+the choice of architectural style, module boundaries, communication mechanisms, data access, or
+integration with external services.
+    For each decision:
+• describe the alternatives considered;
+• state the option selected by your team;
+• justify the selection using project-specific criteria such as correctness, performance, complexity,
+  maintainability, usability, or implementation effort;
+• identify the limitations or trade-offs of the selected option.
+
+
+7 Data Structures, Algorithms, and Computational Analysis
+Explain the computational foundation of your application. Identify the important information
+representations, data structures, and algorithms required to implement its main features. Justify
+these choices in relation to the application’s functionality, expected workload, and computational
+requirements.
+
+7.1 Data Representation
+Identify the important entities and information managed by the system. Explain:
+1. how each important entity and its attributes will be represented in memory or persistent storage;
+
+2. the relationships between entities;
+
+3. how the information will be organised and accessed;
+
+4. how in-memory representations relate to persistent storage, where applicable;
+
+5. why the selected representations are appropriate for the application’s requirements and preferable
+   to plausible alternatives.
+    Show the principal entities and their relationships using an appropriate data model, such as an
+entity-relationship diagram, class diagram, or structured schema.
+
+
+                                                  5
+CS-3810: Design Practices in Computer Science                                           Assignment 4
+
+
+7.2 Data Structures
+Identify the principal data structures required by your implementation. Explain their suitability for
+the information and operations required by the application. For each data structure, explain:
+1. what information it stores;
+
+2. how the information is represented;
+
+3. why it is suitable for the expected workload and required operations;
+
+4. important operations and their expected time and space complexity;
+
+5. alternatives considered and their trade-offs;
+
+6. how it interacts with other data structures and system components.
+
+   Data Structure      Stored Information          Operations      / Justification and Alter-
+                                                   Complexity        natives
+   DS1
+   DS2
+   DS3
+   DS4 (optional)
+
+
+7.3 Algorithm Selection and Analysis
+Identify the major algorithms or algorithmic procedures expected in your implementation. Select
+algorithms that support the core functionality of your assigned project.
+    For each selected algorithm, provide:
+• its name and the problem it solves;
+• where it is used in the application;
+• its input, output, and relevant assumptions or limitations;
+• its main steps or high-level pseudocode;
+• an explanation of why it is appropriate for the intended task;
+• correctness intuition, including important invariants or conditions where relevant;
+• best-, average-, and worst-case time complexity, where applicable;
+• space complexity;
+• reasonable alternatives and why the selected algorithm is preferred.
+    Discuss at least three algorithms or algorithmic procedures. At least one should be central
+to a major project feature.
+
+ Algorithm          Purpose                  Time Com- Space Com- Justification
+                                             plexity   plexity
+ Algorithm 1
+ Algorithm 2
+ Algorithm 3
+ Algorithm 4 (op-
+ tional)
+
+
+                                                    6
+CS-3810: Design Practices in Computer Science                                           Assignment 4
+
+
+    Analyse complexity using appropriate input-size parameters. Define these parameters where
+necessary, and explain how they relate to the size or structure of the application’s data. Do not list
+algorithms only by name. Explain how they contribute to the actual functionality of the application.
+If an operation is not based on a standard named algorithm, describe the procedure and analyse its
+complexity where possible.
+    If the application uses an AI model or external AI service for a task, distinguish that model-based
+capability from deterministic algorithms implemented by your team. Explain how the output will
+be checked and what the system does when the AI service is unavailable or produces an unsuitable
+result.
+
+7.4 Computational Theory and Complexity
+Discuss at least two relevant computational concepts that underpin your project. Examples
+include:
+• graphs, paths, connectivity, and network optimisation;
+• sorting, searching, and indexing;
+• trees, recursion, and traversal;
+• greedy algorithms and dynamic programming;
+• interval processing and scheduling;
+• concurrency, asynchronous execution, and synchronisation;
+• signal or time-series representation and processing;
+• state machines, event processing, and data abstraction;
+• computational complexity and algorithmic trade-offs.
+   For each selected concept:
+1. define the concept briefly;
+
+2. identify where it appears in your project;
+
+3. explain how it supports the application’s functionality or design;
+
+4. discuss its relevant assumptions, limitations, or implications.
+    Choose concepts that are relevant to the actual application. Do not include a concept solely
+for its theoretical significance or repeat algorithm and data-structure complexity analyses already
+discussed above.
+
+
+8 Project-Specific Technical Analysis
+Complete only the subsection corresponding to your assigned project. These questions
+supplement the common requirements above; they do not replace them.
+
+8.1 Project 1: Ashoka’s Lost and Found System with Map
+The application allows members of the Ashoka community to report lost and found items, locate them
+on an interactive campus map, and coordinate their recovery. Users can upload item photographs,
+provide descriptions and locations, browse reports, and identify potential matches. The system also
+allows users to record locations they visited after last seeing an item, helping others understand
+where it may have been lost.
+    Discuss the following:
+
+
+
+                                                  7
+CS-3810: Design Practices in Computer Science                                              Assignment 4
+
+
+ 1. How will users, lost-item reports, found-item reports, item categories, photographs, locations, and
+    recovery records be represented?
+
+ 2. How will the system distinguish between the reported location of an item and the sequence of
+    locations visited by a person who lost it?
+
+ 3. How will campus locations be represented geographically? Discuss the use of coordinates, map
+    markers, routes, and campus landmarks.
+
+ 4. How will the interactive map display lost and found reports? How will users filter reports by item
+    category, date, location, or status?
+
+ 5. How will users add, remove, or modify locations in the sequence of places they visited after last
+    seeing an item? How will this sequence be visualised on the map?
+
+ 6. How will the system identify potential matches between lost and found reports? Discuss the use
+    of descriptions, categories, locations, dates, and image similarity, where applicable.
+
+ 7. How will users review, flag, accept, or reject suggested matches? How will the system distinguish
+    a potential match from a confirmed recovery?
+
+ 8. How will users communicate with one another regarding reported items? What information should
+    be visible to other users, and what should remain private?
+
+ 9. How will the system manage the lifecycle of a report, from creation and modification to marking
+    an item as recovered or closing a report?
+
+10. How will the application manage uploaded photographs and other media? Explain the roles of
+    the relational database and cloud object storage.
+    Your analysis must distinguish between an item’s reported location, a user’s movement history,
+ and a suggested match. Location and image similarity should support discovery, not be treated as
+ proof that two reports concern the same item.
+
+ 8.2 Project 2: Ashoka’s Mini Photo and Audio Sharing Platform
+The application allows members of the Ashoka community to create profiles, share photographs and
+audio, and interact with content published by other users. Posts may contain multiple images, audio
+tracks, captions, and campus location tags. Users can perform basic media editing and control the
+visibility of their posts, including sharing content with selected individuals or groups.
+    Discuss the following:
+ 1. How will users, profiles, posts, photographs, audio tracks, comments or other interactions, followers,
+    and location tags be represented?
+
+ 2. How will a post containing multiple photographs and audio tracks be modelled? Explain how the
+    system will maintain the relationships between posts and their associated media assets. How will
+    editing or deleting a published post affect its associated media assets?
+
+ 3. How will the application support basic image operations such as cropping, rotation, resizing, and
+    filters? What happens to the original image when an edited version is created?
+
+ 4. How will audio editing operations such as trimming and volume adjustment be implemented?
+    How will edited audio versions be associated with their source files?
+
+ 5. How will image-based slideshows or reels be assembled? Explain how image display durations and
+    audio playback will be synchronised.
+
+ 6. How will users follow other users, view profiles, and discover or interact with their posts?
+
+
+
+                                                    8
+CS-3810: Design Practices in Computer Science                                                 Assignment 4
+
+
+ 7. How will post visibility be represented for different audiences, including all users, followers, selected
+    groups, and specific individuals?
+
+ 8. How will access permissions be checked when users view a post or request its associated media?
+    How will the system prevent unauthorised access to photographs and audio files?
+
+ 9. How will the system manage media uploads, processing, storage, and retrieval? Explain the
+    respective responsibilities of the relational database and cloud object storage.
+
+10. How will the application handle large media files, unsupported formats, interrupted uploads, and
+    failed editing operations?
+     Your analysis must explain how media assets, edited versions, and published posts are related.
+ It must also distinguish between storing a post’s visibility settings and enforcing those permissions
+ when retrieving its content.
+
+ 8.3 Project 3: Ashoka’s Algorithm Visualization and Challenge Platform
+ The platform provides an interactive environment where students can explore, visualise, compare,
+ create, and attempt algorithmic challenges. It focuses on four algorithm design paradigms: Greedy
+ Algorithms, Dynamic Programming, Divide and Conquer, and Branch and Bound.
+     Discuss the following:
+ 1. How will users, challenges, problem descriptions, input instances, test cases, algorithm implemen-
+    tations, attempts, submissions, scores, and uploaded resources be represented?
+
+ 2. How will a user-created challenge be defined? Explain the role of its problem description, input
+    parameters, constraints, test cases, and expected objective.
+
+ 3. How will the platform organise and present challenges belonging to different algorithm design
+    paradigms?
+
+ 4. Select at least one representative problem for each of the four paradigms. Explain which predefined
+    algorithm will be demonstrated and why it illustrates that paradigm.
+
+ 5. How will users configure inputs and execute predefined algorithm implementations? How will the
+    system validate inputs and handle invalid configurations?
+
+ 6. How will the algorithm execution engine capture intermediate decisions and data structures?
+    Explain how execution states will be made available to the visualisation component.
+
+ 7. How will the platform represent and visualise a Dynamic Programming table, a Divide and
+    Conquer recursion tree, a Greedy decision sequence, and a Branch and Bound search tree?
+
+ 8. For Branch and Bound, how will bounds be computed? How will the visualisation indicate why a
+    node is explored, retained, or pruned?
+
+ 9. How will users control execution through play, pause, step-forward, step-backward, restart, and
+    execution-speed controls?
+
+10. How will the platform compare different algorithmic strategies on the same problem? Discuss
+    measures such as solution quality, number of operations, explored states, and execution time.
+
+11. How will theoretical time and space complexity be distinguished from empirical measurements
+    obtained during execution?
+
+12. How will challenge attempts be evaluated? Explain how correctness criteria, scores, achievements,
+    and leaderboard rankings will be determined.
+
+13. How will users view other participants’ attempts, compare approaches, and access supporting
+    notes or diagrams uploaded by challenge creators?
+
+                                                      9
+CS-3810: Design Practices in Computer Science                                            Assignment 4
+
+
+14. How will uploaded supporting notes, diagrams, and other resources be stored and retrieved?
+    Explain the responsibilities of the relational database and cloud object storage.
+
+15. How will the algorithm execution engine, challenge management, evaluation, visualisation, and
+    leaderboard modules interact?
+     Your analysis must explain how the platform exposes intermediate algorithmic decisions rather
+ than showing only the final answer. Where different paradigms are compared, state whether they
+ solve exactly the same problem and whether their assumptions are comparable. The proposed system
+ uses predefined algorithm implementations; arbitrary user-submitted code execution is outside the
+ intended scope.
+
+ 8.4 Project 4: Ashoka’s Library Management and Book Discovery System
+ The application provides a shared library platform for students, professors, researchers, staff, and
+ librarians. It supports a searchable book catalogue, borrowing records, holds for unavailable books,
+ course reading lists, personal reading profiles, and book discovery. Users can create and share reading
+ lists, while librarians manage catalogue entries and borrowing activity.
+      Discuss the following:
+ 1. How will users, books, authors, subjects, editions, borrowing records, holds, reading lists, and
+    reading-list contributions be represented?
+
+ 2. How will the system distinguish between a book, its different editions, and individual catalogue
+    entries? What information should be stored for each?
+
+ 3. How will the searchable catalogue be organised? Discuss suitable database structures and indexing
+    strategies for searching by title, author, subject, publication year, and availability.
+
+ 4. How will librarians add, update, and remove catalogue entries? How will the system handle
+    incomplete or duplicate book records?
+
+ 5. How will borrowing records be maintained? Explain how the system will track availability,
+    borrowing dates, due dates, returns, and overdue items.
+
+ 6. How will users place holds on unavailable books? Explain how a queue will be maintained when
+    holds are placed or cancelled, how its order will be determined, and how users will be notified
+    when a book becomes available.
+
+ 7. How will professors create and manage course-specific reading lists? How will multiple users
+    contribute to shared lists, and how will list ownership and permissions be represented?
+
+ 8. How will reading lists be shared and discovered? Discuss the visibility settings available to their
+    creators and contributors.
+
+ 9. How will personal reading profiles maintain information such as borrowing history, active holds,
+    wishlists, and reading-list activity?
+
+10. How will the system recommend books using a user’s reading history, wishlist, interests, and
+    activity on other reading lists? Explain the recommendation method and its limitations.
+
+11. How will the system generate analytics such as popular books, frequently curated titles, and
+    reading trends?
+
+12. How will the application manage book cover images and other uploaded resources? Explain the
+    responsibilities of the relational database and cloud object storage.
+     Your analysis must distinguish between catalogue availability, borrowing records, and hold queues.
+ It should also explain how shared reading lists, multiple contributors, and visibility permissions are
+ represented and enforced.
+
+
+                                                   10
+CS-3810: Design Practices in Computer Science                                          Assignment 4
+
+
+ 9 AI-Assisted Software Development Life Cycle (AI-SDLC)
+ AI tools may support different stages of the software development process, from requirements
+ engineering and system design to implementation, testing, debugging, documentation, and evaluation.
+ Use AI to support the development and review of the initial technical design. AI use should be
+ purposeful and documented, rather than added superficially. Record the AI tools used, the suggestions
+ considered, and how the team evaluated them. The team is responsible for assessing the relevance,
+ correctness, quality, security, explainability, and limitations of AI-generated outputs. Such outputs
+ must not be treated as automatically correct.
+     This section has two purposes: to identify how AI may be used across the SDLC and to document
+ how the team evaluates and validates AI assistance. Distinguish between planned uses of AI and
+ instances where AI tools have actually been used. For each phase, document the AI tool or model,
+ the task or prompt, the output received, how it was validated, and what the team accepted, modified,
+ or rejected.
+
+ 9.1 AI Use Across SDLC Phases
+ 1. Requirements engineering: Use AI to help identify stakeholders, user goals, candidate require-
+    ments, ambiguities, and edge cases. Validate suggestions against the project overview.
+
+ 2. System analysis and specification: Use AI to propose use cases, workflows, input/output
+    specifications, and acceptance criteria. Check that each item is relevant and testable.
+
+ 3. Architecture and design: Use AI to explore alternative architectures, modules, interfaces, and
+    data models. Explain why the team selected its final design.
+
+ 4. Data structures and algorithms: Use AI to explore candidate algorithms and data structures.
+    Independently verify their suitability and complexity.
+
+ 5. Implementation: Use AI coding assistants, where appropriate, for code explanation, boilerplate,
+    small components, and refactoring. Review generated code and ensure that every team member
+    can explain the submitted implementation.
+
+ 6. Testing and validation: Use AI to suggest normal, boundary, invalid-input, and failure test
+    cases. Run the tests and record actual results; AI-generated test cases are not evidence that the
+    system passes them.
+
+ 7. Debugging and improvement: Use AI to help interpret errors and suggest possible fixes. Verify
+    each fix and add regression tests for corrected defects.
+
+ 8. User interface and experience: Use AI to brainstorm layouts and interaction flows. Evaluate
+    the result for usability, accessibility, consistency, and clear feedback.
+
+ 9. Documentation: Use AI to help draft setup instructions, module descriptions, diagrams, and
+    user documentation. Check all material against the actual system.
+
+10. Evaluation and reflection: Use AI to help organise findings or identify limitations. Base all
+    performance and quality claims on evidence collected by the team.
+
+ 9.2 Problem Decomposition and Design Questions
+ Use an AI assistant to help break the assigned project into components and identify difficult design
+ questions. Include:
+ 1. the prompt or task given to the AI tool (include a representative prompt, not necessarily every
+    interaction);
+
+ 2. the components or design questions suggested by the tool;
+
+
+                                                  11
+CS-3810: Design Practices in Computer Science                                            Assignment 4
+
+
+3. which suggestions the team retained, changed, or rejected;
+
+4. why the final decomposition is appropriate for the project;
+
+5. any important issue identified by the team that the AI tool missed.
+
+9.3 Comparison of Design Alternatives
+Use AI to propose or critique at least two plausible alternatives for at least two important design
+decisions concerning architecture, database, data storage, or technology. Compare the alternatives
+against project-specific criteria and justify the final choices.
+
+  Design Decision       Alternative A           Alternative B            Comparison and Final
+                                                                         Choice
+  Architecture
+  Database
+  Data storage
+  Technology choice
+
+    Base technical and performance claims on analysis, authoritative documentation, or measurements,
+rather than AI-generated claims alone. The comparison must be checked by the team, and the AI
+assistance and its evaluation recorded in the AI Usage and Validation Log. Do not report AI-generated
+performance claims as facts unless they are supported by analysis, authoritative documentation, or
+measurements.
+
+9.4 AI Usage and Validation Log
+Document significant instances of AI assistance used in preparing this assignment and developing
+the project. For each instance, record the AI tool or model, the task or prompt, the output received,
+how the team evaluated and validated it, and what was accepted, modified, or rejected.
+    Include a concise version of the following table in the assignment. Maintain a more detailed
+record of prompts, outputs, and revisions in the project repository. Update this log as the project
+progresses through subsequent SDLC phases.
+
+  SDLC Phase        AI Tool / Task            Team Validation            Decision / Evidence
+  Requirements
+  Specification
+  Architecture
+  Algorithms
+  Implementation
+  Testing
+  Debugging
+  UI/UX
+  Documentation
+  Evaluation
+
+    Responsible AI use: Do not submit confidential information, credentials, personal data, or
+secrets to external AI services. Identify important limitations, possible bias, privacy risks, and risks
+associated with relying on AI-generated analysis or code. The team must be able to explain and
+defend its final decisions.
+
+
+                                                  12
+CS-3810: Design Practices in Computer Science                                             Assignment 4
+
+
+10 Evaluation Criteria and Mark Distribution
+The assignment will be evaluated using the same criteria for every project group.
+
+   No.        Assessment Component                                                  Marks
+   1          Project understanding, problem formulation, scope, and assump-        10
+              tions
+   2          Stakeholder analysis and functional requirements                      12
+   3          Non-functional requirements, prioritisation, and traceability         8
+   4          System workflows, use cases, and exception handling                   12
+   5          Architecture, module responsibilities, and design decisions           15
+   6          Data structures, algorithms, and complexity analysis                  15
+   7          Computational theory and project-specific technical analysis          13
+   8          AI-assisted design process, AI-SDLC plan, validation log, and         10
+              responsible AI use
+   9          Clarity, organisation, diagrams, and quality of presentation          5
+              Total                                                                 100
+
+   The project-specific technical analysis will be assessed for technical relevance, depth of reasoning,
+and the quality of justification—not for the number of technologies or algorithms listed.
+
+
+11 Submission Checklist
+Before submitting, verify that:
+
+
+
+
+                                                  13
+CS-3810: Design Practices in Computer Science                                      Assignment 4
+
+
+
+   □ Project title, team name, member names, and roll numbers are included.
+   □ The problem statement, motivation, scope, and assumptions are clearly described.
+   □ Stakeholders and user goals are identified.
+   □ Functional and non-functional requirements are documented.
+   □ Requirements are prioritised and linked to planned verification.
+   □ At least three major workflows and four use cases are described.
+   □ Error conditions and exception-handling strategies are documented.
+   □ A high-level architecture diagram and design justifications are included.
+   □ Data representations and at least three relevant algorithms or procedures are analysed.
+   □ Time and space complexity are discussed where applicable.
+   □ At least two computational concepts are explained.
+   □ Only the relevant project-specific technical subsection is completed.
+   □ Planned AI use across SDLC phases and actual AI assistance, including its validation, are
+     documented.
+   □ Claims, diagrams, and technical explanations have been checked by the team.
+   □ The document is compiled successfully using LATEX.
+   □ The PDF follows the required naming convention and is submitted to Google Classroom.
+
+
+
+
+                                                   14
+

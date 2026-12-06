@@ -1,0 +1,47 @@
+{
+  "name": "ashoka-library",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Ashoka's Library Management and Book Discovery System",
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "next lint",
+    "typecheck": "tsc --noEmit",
+    "db:start": "bash scripts/db-start.sh",
+    "db:stop": "bash scripts/db-stop.sh",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "db:seed": "tsx scripts/seed.ts && tsx scripts/refresh-analytics.ts",
+    "db:reset": "tsx scripts/migrate.ts --reset && tsx scripts/seed.ts && tsx scripts/refresh-analytics.ts",
+    "email:worker": "node scripts/email-worker.mjs",
+    "email:worker:once": "EMAIL_WORKER_ONCE=1 node scripts/email-worker.mjs"
+  },
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.1185.0",
+    "@aws-sdk/client-sesv2": "^3.1185.0",
+    "@aws-sdk/s3-request-presigner": "^3.1185.0",
+    "lucide-react": "^0.468.0",
+    "next": "15.5.29",
+    "next-auth": "5.0.0-beta.32",
+    "pg": "^8.13.1",
+    "react": "19.0.0",
+    "react-dom": "19.0.0",
+    "zod": "^3.24.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.2",
+    "@types/pg": "^8.11.10",
+    "@types/react": "^19.0.3",
+    "@types/react-dom": "^19.0.2",
+    "autoprefixer": "^10.4.20",
+    "dotenv": "^16.4.7",
+    "eslint": "^8.57.1",
+    "eslint-config-next": "15.5.29",
+    "playwright": "^1.65.2",
+    "postcss": "^8.4.49",
+    "tailwindcss": "3.4.19",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.2"
+  }
+}

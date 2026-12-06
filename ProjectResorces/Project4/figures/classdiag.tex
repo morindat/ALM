@@ -1,0 +1,86 @@
+% ============================================================
+%  classdiag.tex -- UML class diagram (domain model + behaviour)
+% ============================================================
+\begin{tikzpicture}[x=1cm, y=1cm]
+  \tikzset{
+    cls/.style={draw=umlblue, line width=0.7pt, fill=umllight, rectangle,
+        align=left, font=\scriptsize, inner sep=3pt, text width=3.45cm},
+    ifc/.style={draw=umlorange, line width=0.8pt, fill=umlorangelt, rectangle,
+        align=left, font=\scriptsize, inner sep=3pt, text width=3.45cm}
+  }
+
+  % ---------------- interface ----------------
+  \node[ifc] (strategy) at (0,10.4)
+    {\centering\bfseries \guillemotleft interface\guillemotright\\
+     RecommendationStrategy\par
+     \vspace{1pt}\hrule\vspace{1pt}
+     \tiny recommend(user, k): RankedList};
+
+  % ---------------- row 1 ----------------
+  \node[cls] (member) at (-5.6,4.6)
+    {\centering\bfseries Member\par\vspace{1pt}\hrule\vspace{1pt}
+     \tiny -- id, email, role\par
+     \tiny -- department, status\par\vspace{1pt}\hrule\vspace{1pt}
+     \tiny + canBorrow(): bool\par
+     \tiny + activeLoans(): Loan[]\par
+     \tiny + holdPosition(book): int\par};
+  \node[cls] (book) at (0,4.6)
+    {\centering\bfseries Book\par\vspace{1pt}\hrule\vspace{1pt}
+     \tiny -- id, title, pubYear\par
+     \tiny -- language, coverKey\par\vspace{1pt}\hrule\vspace{1pt}
+     \tiny + availableCopies(): int\par
+     \tiny + queueLength(): int\par
+     \tiny + subjects(): Subject[]\par};
+  \node[cls] (list) at (5.6,4.6)
+    {\centering\bfseries ReadingList\par\vspace{1pt}\hrule\vspace{1pt}
+     \tiny -- id, title, listType\par
+     \tiny -- visibility, ownerId\par\vspace{1pt}\hrule\vspace{1pt}
+     \tiny + canEdit(user): bool\par
+     \tiny + canView(user): bool\par
+     \tiny + addItem(book, by): Item\par};
+
+  % ---------------- row 2 ----------------
+  \node[cls] (loan) at (-5.6,-2.0)
+    {\centering\bfseries Loan\par\vspace{1pt}\hrule\vspace{1pt}
+     \tiny -- id, issuedAt, dueAt\par
+     \tiny -- returnedAt, renewals\par\vspace{1pt}\hrule\vspace{1pt}
+     \tiny + isOverdue(now): bool\par
+     \tiny + fine(now): Money\par
+     \tiny + renew(): Result\par};
+  \node[cls] (hold) at (0,-2.0)
+    {\centering\bfseries Hold\par\vspace{1pt}\hrule\vspace{1pt}
+     \tiny -- id, queueSeq, status\par
+     \tiny -- placedAt, expiresAt\par\vspace{1pt}\hrule\vspace{1pt}
+     \tiny + position(): int\par
+     \tiny + cancel(): void\par
+     \tiny + expire(): void\par};
+  \node[cls] (item) at (5.6,-2.0)
+    {\centering\bfseries ListItem\par\vspace{1pt}\hrule\vspace{1pt}
+     \tiny -- id, position, note\par
+     \tiny -- bookId, addedBy\par\vspace{1pt}\hrule\vspace{1pt}
+     \tiny + reorder(pos): void\par
+     \tiny + annotate(text): void\par};
+
+  % ---------------- associations ----------------
+  \draw[umlgrey, line width=0.6pt] (member.south) -- (loan.north);
+  \draw[umlgrey, line width=0.6pt] (book.south)   -- (hold.north);
+  \draw[umlgrey, line width=0.6pt] (list.south)   -- (item.north);
+  \draw[umlgrey, line width=0.6pt] (member.south east) -- (hold.west);
+  \draw[umlgrey, line width=0.6pt]
+        (member.north) -- ++(0,2.9) -| (list.north);
+
+  % realisation
+  \draw[->, dashed, umlorange, line width=0.7pt] (strategy.south) -- (book.north);
+
+  % ---------------- multiplicities ----------------
+  \node[glabel] at (-5.25, 0.55) {1};
+  \node[glabel] at (-5.25,-1.05) {0..*};
+  \node[glabel] at (0.35, 0.55)  {1};
+  \node[glabel] at (0.35,-1.05)  {0..*};
+  \node[glabel] at (5.95, 0.55)  {1};
+  \node[glabel] at (5.95,-1.05)  {0..*};
+  \node[glabel] at (-3.30,-0.50) {1};
+  \node[glabel] at (-1.30,-1.35) {0..*};
+  \node[glabel] at (-5.95, 7.50) {1};
+  \node[glabel] at (5.25, 7.50)  {0..*};
+\end{tikzpicture}

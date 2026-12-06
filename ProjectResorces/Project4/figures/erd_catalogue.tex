@@ -1,0 +1,72 @@
+% ============================================================
+%  erd_catalogue.tex -- ER view (a): catalogue and holdings
+% ============================================================
+\begin{tikzpicture}[x=1cm, y=1cm]
+  \tikzset{
+    ent/.style={draw=umlgreen, line width=0.7pt, fill=umlgreenlt,
+        rectangle, rounded corners=1.5pt, align=left, font=\scriptsize,
+        inner sep=3pt, text width=3.15cm},
+    map/.style={draw=umlgreen!65, line width=0.5pt, fill=white,
+        rectangle, align=center, font=\tiny, inner sep=2pt, minimum width=1.55cm}
+  }
+
+  % ---- row 1: work level ----
+  \node[ent] (authors) at (-5.6,7.2)
+    {\textbf{authors}\\[1pt]{\tiny id (PK), name,\\ sort\_name, orcid}};
+  \node[map] (ba) at (-2.8,7.2) {book\_\\authors};
+  \node[ent] (books) at (0,7.2)
+    {\textbf{books}\\[1pt]{\tiny id (PK), title, subtitle,\\
+     pub\_year, language,\\ cover\_key, search\_tsv}};
+  \node[map] (bs) at (2.8,7.2) {book\_\\subjects};
+  \node[ent] (subjects) at (5.6,7.2)
+    {\textbf{subjects}\\[1pt]{\tiny id (PK), name,\\ parent\_id (FK, self)}};
+
+  % ---- row 2: edition level ----
+  \node[ent] (publishers) at (-5.6,2.4)
+    {\textbf{publishers}\\[1pt]{\tiny id (PK), name, city}};
+  \node[ent] (editions) at (0,2.4)
+    {\textbf{editions}\\[1pt]{\tiny id (PK), book\_id (FK),\\
+     publisher\_id (FK), isbn13 (UQ),\\ year, pages, format}};
+
+  % ---- row 3: copy level ----
+  \node[ent] (entries) at (0,-2.6)
+    {\textbf{catalogue\_entries}\\[1pt]{\tiny id (PK), edition\_id (FK),\\
+     barcode (UQ), call\_no,\\ location, status}};
+
+  % ---- relationships (chain through mapping tables) ----
+  \draw[umlgrey, line width=0.55pt] (authors.east) -- (ba.west);
+  \draw[umlgrey, line width=0.55pt] (ba.east)   -- (books.west);
+  \draw[umlgrey, line width=0.55pt] (books.east) -- (bs.west);
+  \draw[umlgrey, line width=0.55pt] (bs.east)   -- (subjects.west);
+
+  \draw[umlgrey, line width=0.55pt] (publishers.east) -- (editions.west);
+  \draw[umlgrey, line width=0.55pt] (books.south) -- (editions.north);
+  \draw[umlgrey, line width=0.55pt] (editions.south) -- (entries.north);
+
+  % ---- multiplicities ----
+  \node[glabel] at (-2.55,7.45) {1};
+  \node[glabel] at (-3.05,7.45) {N};
+  \node[glabel] at (-2.55,6.95) {N};
+  \node[glabel] at (-3.05,6.95) {1};
+  \node[glabel] at (2.55,7.45)  {N};
+  \node[glabel] at (3.05,7.45)  {1};
+  \node[glabel] at (2.55,6.95)  {1};
+  \node[glabel] at (3.05,6.95)  {N};
+
+  \node[glabel] at (-4.35,2.65) {1};
+  \node[glabel] at (-1.35,2.65) {N};
+  \node[glabel] at (0.35,5.15)  {1};
+  \node[glabel] at (0.35,4.10)  {N};
+  \node[glabel] at (0.35,1.05)  {1};
+  \node[glabel] at (0.35,0.10)  {N};
+
+  % ---- annotation ----
+  \node[draw=umlgrey, line width=0.4pt, fill=umlgreybg, rounded corners=2pt,
+        align=left, font=\tiny, text width=3.0cm, inner sep=4pt]
+        at (5.6,-1.2)
+        {\textbf{Three levels.} A \emph{book} is the intellectual work;
+         an \emph{edition} is a published form of it; a
+         \emph{catalogue\_entry} is one physical copy on a shelf.
+         Holds and loans attach to the copy or edition, never to the
+         abstract work.};
+\end{tikzpicture}

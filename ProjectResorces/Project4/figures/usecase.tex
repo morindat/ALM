@@ -1,0 +1,68 @@
+% ============================================================
+%  usecase.tex -- UML use-case diagram, Ashoka Library System
+% ============================================================
+\begin{tikzpicture}[x=1cm, y=1cm]
+
+  % ---------------- system boundary ----------------
+  \draw[draw=umlblue!45, line width=0.9pt, rounded corners=4pt]
+        (-2.7,-6.6) rectangle (9.5,6.3);
+  \node[font=\scriptsize\bfseries, text=umlblue] at (3.4,6.6)
+        {Ashoka Library Management \& Discovery System};
+
+  % ---------------- use cases: member-facing column ----------------
+  \node[usecase] (uc1) at (0.6, 5.4) {Search \& Filter Catalogue};
+  \node[usecase] (uc2) at (0.6, 3.8) {View Availability \& Queue Position};
+  \node[usecase] (uc3) at (0.6, 2.2) {Place / Cancel Hold};
+  \node[usecase] (uc4) at (0.6, 0.6) {Manage Wishlist};
+  \node[usecase] (uc5) at (0.6,-1.0) {Browse \& Discover Public Lists};
+  \node[usecase] (uc6) at (0.6,-2.6) {Create \& Share Reading List};
+  \node[usecase] (uc7) at (0.6,-4.2) {Contribute to Shared List};
+  \node[usecase] (uc8) at (0.6,-5.8) {View Reading Profile};
+
+  % ---------------- use cases: staff / system column ----------------
+  \node[usecase] (uc9)  at (5.9, 5.4) {Issue Loan (Check-out)};
+  \node[usecase] (uc10) at (5.9, 3.6) {Process Return \& Fine};
+  \node[usecase] (uc11) at (5.9, 1.8) {Manage Catalogue Entry};
+  \node[usecase] (uc12) at (5.9, 0.0) {View Analytics \& Trends};
+  \node[usecase] (uc13) at (5.9,-1.8) {Send Hold-Ready Notice};
+  \node[usecase] (uc14) at (5.9,-3.6) {Send Due-Date Reminder};
+
+  % ---------------- actors ----------------
+  \node[actor] (student)    at (-7.9, 5.0) {Student};
+  \node[actor] (staff)      at (-7.9, 2.2) {Staff};
+  \node[actor] (professor)  at (-7.9,-0.6) {Professor};
+  \node[actor] (researcher) at (-7.9,-3.4) {Researcher};
+  \node[actor, fill=umlpurple!8, draw=umlpurple] (librarian) at (11.7, 1.4) {Librarian};
+  \node[actor, fill=umlgreybg, draw=umlgrey] (notify) at (11.7,-2.7)
+        {\guillemotleft system\guillemotright\\Notification Service};
+
+  % ---------------- associations (colour per actor) ----------------
+  \foreach \u in {uc1,uc2,uc3,uc4} {%
+    \draw[umlsteel, line width=0.45pt, opacity=0.85] (student.east) -- (\u.west);}
+  \foreach \u in {uc1,uc2,uc4} {%
+    \draw[umlgrey, line width=0.45pt, opacity=0.85] (staff.east) -- (\u.west);}
+  \foreach \u in {uc5,uc6,uc7} {%
+    \draw[umlorange, line width=0.45pt, opacity=0.85] (professor.east) -- (\u.west);}
+  \foreach \u in {uc1,uc5,uc8} {%
+    \draw[umlgreen, line width=0.45pt, opacity=0.85] (researcher.east) -- (\u.west);}
+  \foreach \u in {uc9,uc10,uc11,uc12} {%
+    \draw[umlpurple, line width=0.45pt, opacity=0.85] (librarian.west) -- (\u.east);}
+  \foreach \u in {uc13,uc14} {%
+    \draw[umlgrey, line width=0.45pt, opacity=0.85] (notify.west) -- (\u.east);}
+
+  % ---------------- <<include>> / <<extend>> ----------------
+  \draw[->, dashed, umlgrey, line width=0.5pt]
+        (uc3.east) to[bend right=40]
+        node[glabel, right] {\guillemotleft include\guillemotright} (uc2.east);
+  \draw[->, dashed, umlgrey, line width=0.5pt]
+        (uc7.east) to[bend right=40]
+        node[glabel, right] {\guillemotleft extend\guillemotright} (uc6.east);
+
+  % ---------------- legend ----------------
+  \node[font=\scriptsize, text=umlgrey, anchor=north west, align=left,
+        inner sep=2pt] at (-2.7,-6.95)
+       {\textbf{Association key:} \textcolor{umlsteel}{student},
+        \textcolor{umlgrey}{staff}, \textcolor{umlorange}{professor},
+        \textcolor{umlgreen}{researcher}, \textcolor{umlpurple}{librarian}.};
+
+\end{tikzpicture}

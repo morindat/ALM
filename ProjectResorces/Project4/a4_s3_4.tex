@@ -1,0 +1,218 @@
+% ============================================================
+%  a4_s3_4.tex -- section 4: Requirements Analysis
+% ============================================================
+
+\section{Requirements Analysis}
+
+\subsection{Stakeholders and User Goals}
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabularx}{\linewidth}{@{}L{2.3cm} L{4.6cm} L{5.2cm} L{2.2cm}@{}}
+\toprule
+\tabhead{User} & \tabhead{Role and tasks} & \tabhead{Input $\rightarrow$ expected
+output} & \tabhead{Reqs} \\
+\midrule
+Student & Primary borrower; consumer and producer of shared lists; searches,
+borrows, holds, saves & query or hold request $\rightarrow$ results with live
+availability and a queue position & FR-04--06, 12--22 \\
+Professor & Curates authoritative course lists; searches, orders, publishes,
+reuses & list title, item order, visibility $\rightarrow$ a list students can find,
+showing live availability & FR-16--20 \\
+Researcher & Long loans, reference access, project collections & topic query or
+work list $\rightarrow$ precise results; private or group-visible list &
+FR-04, 12, 16--19 \\
+Staff & Borrows under staff loan rules & credentials, loan request $\rightarrow$
+loan with staff due date & FR-01, 09--11 \\
+Librarian & Owns catalogue and circulation; answers acquisition questions &
+barcode, record fields, date range $\rightarrow$ updated holdings, loans, fines,
+demand reports & FR-07--11, 13--15, 23--26 \\
+Institution & Indirect; wants evidence and a reusable asset & \emph{no direct
+input} $\rightarrow$ dashboards and exports & FR-24 \\
+\bottomrule
+\end{tabularx}
+\caption{Stakeholders, tasks, and the requirements that serve them.}
+\label{tab:stake}
+\end{table}
+
+\subsection{Functional Requirements}
+Each row states an observable behaviour, its trigger, and its failure condition,
+so that a test follows directly from the text.
+
+{\footnotesize
+\begin{longtable}{@{}L{1.1cm} L{2.6cm} L{3.0cm} L{7.6cm}@{}}
+\toprule
+\tabhead{ID} & \tabhead{Functionality} & \tabhead{Input / action} &
+\tabhead{Expected behaviour, constraints, failures} \\
+\midrule
+\endfirsthead
+\toprule
+\tabhead{ID} & \tabhead{Functionality} & \tabhead{Input / action} &
+\tabhead{Expected behaviour, constraints, failures} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+FR-01 & Registration and sign-in & institutional email, password or SSO &
+Account created only for a permitted domain or librarian invite. Argon2id hashes.
+Five failures in 15 min $\rightarrow$ \code{429}. \\
+FR-02 & Profile management & name, department, contact, avatar & Profile updated
+and reflected immediately; an email change requires re-verification. \\
+FR-03 & Role-based authorisation & any request & Evaluated server-side from the
+session role, never a client field. Unauthorised $\rightarrow$ \code{403} without
+disclosing whether the target exists. \\
+FR-04 & Catalogue search & free text, $\ge 2$ characters & Ranked by weighted
+full-text relevance over title, author, subject. Empty result returns suggestions,
+not an error. Over 200 characters $\rightarrow$ \code{400}. \\
+FR-05 & Faceted filtering, sorting & subject, author, year, language,
+availability, sort key & Facets combine conjunctively with the text query in one
+query. Empty result names the responsible filter. Year \emph{from} $>$ \emph{to}
+$\rightarrow$ \code{400}. \\
+FR-06 & Book detail and availability & open a record & Shows editions, per-edition
+copy counts, available copies, queue length, and the member's own position.
+Availability is never a flag. \\
+FR-07 & Create catalogue entry & work, edition and copy data & ISBN-13 checksum,
+year bounds, $\ge 1$ author validated. Duplicate ISBN-13 $\rightarrow$ \code{409}
+with a link to the existing record. \\
+FR-08 & Edit, merge, withdraw & librarian edits, merges two works, withdraws a
+copy & Edits are versioned and audited. Merge reparents editions and rewrites list
+references. Withdrawal is soft; history stays intact. \\
+FR-09 & Issue loan & scan member, scan copy & Loan created with a role-dependent
+due date only if the copy is available and the member is under limit with no dues
+above threshold; otherwise \code{409} naming the blocking reason. \\
+FR-10 & Return and fine & scan a returned copy & Copy becomes available or is
+reserved for the queue head; loan closes; overdue fine computed and recorded.
+Re-scanning is idempotent and reports the prior return time. \\
+FR-11 & Renewal & member requests renewal & Granted only if no hold is pending, the
+limit is not reached, and the loan is not overdue. Refusal names the failed
+condition. \\
+FR-12 & Place hold & request a hold on an unavailable title & Hold created with
+the next monotone sequence. Available copy $\rightarrow$ \code{409
+BOOK\_AVAILABLE}. Second live hold $\rightarrow$ \code{409 HOLD\_EXISTS} with the
+existing position. \\
+FR-13 & Cancel hold & member cancels their own hold & Becomes \textsc{cancelled};
+later positions shift implicitly. Another member's hold $\rightarrow$ \code{403}.
+Cancelling a terminal hold is idempotent. \\
+FR-14 & Promotion and notification & a copy is returned with a queue present &
+Exactly one hold becomes \textsc{ready}, one copy is reserved, one notice is
+enqueued. Delivery failure leaves the hold \textsc{ready} and retries; it never
+rolls back the loan. \\
+FR-15 & Hold expiry & 72\,h elapse on a \textsc{ready} hold & Hold expires, the
+reservation is released, the next hold is promoted. The sweep is idempotent. \\
+FR-16 & Create and edit list & title, description, type & Owned by the author,
+default \textsc{private}. Empty title, $>120$ characters, or $>500$ items
+$\rightarrow$ \code{400}. \\
+FR-17 & Manage list items & add, remove, reorder & Explicit positions; a reorder
+rewrites one row. Adding a present book $\rightarrow$ \code{409} with its position
+instead of a duplicate. \\
+FR-18 & Collaboration & owner invites editor or viewer & Invitation recorded; on
+acceptance the collaborator edits or reads. Only the owner changes visibility or
+deletes. Non-collaborator mutation $\rightarrow$ \code{403}. \\
+FR-19 & List visibility & owner selects a level & \textsc{private},
+\textsc{unlisted}, \textsc{institution}, \textsc{public}. Enforced on every read
+path and on media retrieval, not only in the interface. \\
+FR-20 & Discover lists & browse and search lists & Only lists whose visibility
+admits the viewer are returned, ranked by recency and activity. Counts never leak
+private titles. \\
+FR-21 & Personal profile & open profile & Current loans with due dates, active
+holds with positions, wishlist, reading history, and lists owned or contributed
+to. \\
+FR-22 & Wishlist & add or remove a book & Per-member set; adds are idempotent;
+visible only to the owner; feeds recommendations. \\
+FR-23 & Recommendations & open a discovery surface & Up to $k=10$ books, each with
+a one-line reason and its availability. Thin profile falls back to subject trends.
+Recommender failure degrades to popular titles. \\
+FR-24 & Analytics dashboard & librarian selects a period & Popular titles,
+frequently curated titles, subject trends, hold pressure, overdue rate, matching
+precomputed rollups. Empty period renders zeros. \\
+FR-25 & Cover images & librarian uploads an image & Type and size validated
+server-side before a presigned URL is issued; database stores the key, MIME type
+and dimensions; served via CDN. \\
+FR-26 & Audit trail & any privileged mutation & Actor, action, target and diff
+recorded; append-only; readable by librarians only. \\
+\end{longtable}
+}
+
+\subsection{Non-Functional Requirements}
+Targets are measurable; those we chose are marked \asm.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabularx}{\linewidth}{@{}L{1.2cm} L{2.2cm} X L{0.9cm}@{}}
+\toprule
+\tabhead{ID} & \tabhead{Attribute} & \tabhead{Measurable target} & \tabhead{Src.} \\
+\midrule
+NFR-01 & Performance & p95 catalogue search $\le 300$\,ms server-side for
+$10^4$ books / $5\times10^4$ copies; book detail $\le 200$\,ms & \asm \\
+NFR-02 & Performance & issue and return $\le 400$\,ms at 20 concurrent librarian
+sessions & \asm \\
+NFR-03 & Reliability & 99.5\% monthly availability of the read path; every
+mutation transactional, so a crash leaves no partial loan or hold & \asm \\
+NFR-04 & Reliability & background jobs idempotent, retried with backoff, never
+blocking user requests & \asm \\
+NFR-05 & Security & TLS 1.2+; Argon2id; \code{HttpOnly}, \code{Secure},
+\code{SameSite} cookies; every mutation authorised server-side & \req \\
+NFR-06 & Privacy & borrowing history visible only to its owner and to librarians
+in an administrative capacity; never on a public surface & \req \\
+NFR-07 & Usability & a new member completes ``find a book, place a hold''
+unaided; destructive actions confirmable & \asm \\
+NFR-08 & Accessibility & WCAG 2.1 AA: full keyboard operation, visible focus,
+contrast $\ge 4.5$:1, errors linked to fields & \asm \\
+NFR-09 & Scalability & 5\,000 members, 200 concurrent sessions; read path scales
+by adding a replica & \asm \\
+NFR-10 & Maintainability & one module per area, no cross-module table access;
+domain logic unit-tested; schema changes only by forward migration & \asm \\
+NFR-11 & Auditability & every privileged mutation attributable to a named actor
+with timestamp and before/after diff & \asm \\
+NFR-12 & Portability & current Chrome, Firefox, Edge, Safari; responsive to
+360\,px width & \asm \\
+\bottomrule
+\end{tabularx}
+\caption{Non-functional requirements.}
+\label{tab:nfr}
+\end{table}
+
+\subsection{Requirement Prioritisation and Traceability}
+Prioritisation answers one question: \emph{does the system still demonstrate its
+core argument --- that holdings, demand and curation can be kept consistent ---
+without this requirement?} Must-have items are those without which that argument
+fails; should-have items make the system usable by real people; could-have items
+add polish.
+
+\textbf{Should have:} FR-05, 08, 10 (fines detail), 11, 13, 15, 20--22, 26;
+NFR-02, 04, 07, 09. \quad
+\textbf{Could have:} FR-23, 24; NFR-08, 11, 12 (largely satisfied by framework
+defaults). \quad
+\textbf{All others are Must have}, in particular FR-01--04, 06, 07, 09, 12, 14,
+16--19, 25 and NFR-01, 03, 05, 06, 10.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabularx}{\linewidth}{@{}L{1.2cm} L{6.2cm} L{5.4cm} L{1.3cm}@{}}
+\toprule
+\tabhead{Req.} & \tabhead{Requirement (abridged)} & \tabhead{Planned verification} & \tabhead{Priority} \\
+\midrule
+FR-04 & Search returns ranked matches & integration test over a seeded catalogue
+with an expected first result per query & Must \\
+FR-06 & Availability is a count & property test: sum of copy statuses equals
+reported availability after random operation sequences & Must \\
+FR-09 & Issue refused unless available & issue against a loaned copy returns
+\code{409} and creates no loan & Must \\
+FR-10 & Return frees the copy & borrow--return cycle leaves availability at its
+starting value & Must \\
+FR-12 & Hold rejected when a copy is available & domain unit test; API test
+asserts \code{409 BOOK\_AVAILABLE} & Must \\
+FR-14 & Exactly one promotion per return & concurrent test: two returns, three
+holds $\rightarrow$ no gaps, no double reservation & Must \\
+FR-17 & Reorder rewrites one row & position algorithm unit test; unchanged items
+keep their values & Must \\
+FR-19 & Private list unreachable & authorisation matrix: four visibilities
+$\times$ five roles, on list and item endpoints & Must \\
+FR-25 & Upload validation & oversize file and disallowed MIME both rejected before
+a signed URL is issued & Must \\
+FR-23 & Recommendations explainable & every returned item has a non-empty reason;
+cold start returns subject trends & Could \\
+\bottomrule
+\end{tabularx}
+\caption{Traceability from requirement to planned verification.}
+\label{tab:trace}
+\end{table}

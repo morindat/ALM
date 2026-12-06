@@ -1,0 +1,592 @@
+% ============================================================
+%  Project4_Slides.tex -- presentation deck (16:9 Beamer)
+%  Compile: pdflatex Project4_Slides.tex  (twice)
+% ============================================================
+\documentclass[aspectratio=169,10pt]{beamer}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\input{figures/umlstyle}
+\input{team}
+
+\usepackage{colortbl}
+\usepackage[most]{tcolorbox}
+\newcommand{\tabhead}[1]{\cellcolor{umlblue!14}\textbf{#1}}
+\newcommand{\code}[1]{\texttt{\detokenize{#1}}}
+\newtcolorbox{keybox}[1][]{
+  colback=umllight, colframe=umlblue, boxrule=0.6pt, arc=2pt,
+  left=4pt,right=4pt,top=2pt,bottom=2pt, fonttitle=\bfseries\small,
+  title=#1, breakable
+}
+
+\usetheme{default}
+\usefonttheme{professionalfonts}
+\setbeamertemplate{navigation symbols}{}
+\setbeamersize{text margin left=5mm, text margin right=5mm}
+
+\definecolor{accent}{HTML}{1F4E79}
+\setbeamercolor{structure}{fg=umlblue}
+\setbeamercolor{frametitle}{fg=white,bg=umlblue}
+\setbeamercolor{title}{fg=umlblue}
+\setbeamercolor{itemize item}{fg=umlblue}
+\setbeamercolor{itemize subitem}{fg=umlsteel}
+\setbeamerfont{frametitle}{size=\large,series=\bfseries}
+\setbeamerfont{title}{size=\LARGE,series=\bfseries}
+\setbeamerfont{framesubtitle}{size=\small}
+
+\setbeamertemplate{frametitle}{%
+  \nointerlineskip
+  \begin{beamercolorbox}[wd=\paperwidth,ht=2.6ex,dp=1.1ex,leftskip=5mm]{frametitle}
+    \usebeamerfont{frametitle}\insertframetitle
+  \end{beamercolorbox}%
+}
+
+\setbeamertemplate{footline}{%
+  \hbox{\begin{beamercolorbox}[wd=\paperwidth,ht=2.2ex,dp=0.9ex,leftskip=5mm,rightskip=5mm]{}%
+    \tiny\color{umlgrey}Team \teamname\ --- Ashoka's Library \hfill \insertframenumber\,/\,\inserttotalframenumber
+  \end{beamercolorbox}}%
+}
+
+\newenvironment{wide}{\begin{columns}[T]}{\end{columns}}
+
+\begin{document}
+
+% ================= 1. title =================
+\begin{frame}[plain]
+\vspace{6mm}
+\begin{center}
+  {\color{umlblue}\rule{\textwidth}{1pt}}\\[4mm]
+  {\LARGE\bfseries\color{umlblue} Ashoka's Library}\\[1mm]
+  {\LARGE\bfseries\color{umlblue} Management \& Book Discovery}\\[4mm]
+  {\large How we are going to build it}\\[4mm]
+  {\color{umlblue}\rule{\textwidth}{0.6pt}}\\[4mm]
+  {\normalsize Team \teamname\ \ ---\ \coursecode\ \coursename}\\[2mm]
+  {\small \memberAname\ \textperiodcentered\ \memberBname}\\[2mm]
+  {\small \department, \university\ \textperiodcentered\ \plandate}
+\end{center}
+\end{frame}
+
+% ================= 2. problem =================
+\begin{frame}{The gap we are closing}
+\begin{columns}[T]
+\begin{column}{0.52\textwidth}
+\textbf{Today, three things are missing.}
+\vspace{2mm}
+\begin{enumerate}
+  \item \textbf{Reading lists have no home.}\\
+        {\small A course list is a real artefact --- owner, audience,
+        lifespan --- but nothing models it.}
+  \item \textbf{Demand is invisible.}\\
+        {\small Out of stock? No queue, no position, no signal to
+        the librarian about what to acquire.}
+  \item \textbf{Discovery is keyword-only.}\\
+        {\small The library holds the borrowing history that would
+        drive recommendations. It is not used.}
+\end{enumerate}
+\end{column}
+\begin{column}{0.46\textwidth}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[draw=umlblue,fill=umllight,rounded corners=3pt,text width=5.4cm,
+        align=left,font=\scriptsize,inner sep=5pt] (a) at (0,1.8)
+    {\textbf{Catalogue} \hfill \emph{what exists}\\
+     \tiny title, author, subject, editions, copies};
+  \node[draw=umlgreen,fill=umlgreenlt,rounded corners=3pt,text width=5.4cm,
+        align=left,font=\scriptsize,inner sep=5pt] (b) at (0,0.2)
+    {\textbf{Circulation} \hfill \emph{who has it}\\
+     \tiny loans, due dates, returns, fines};
+  \node[draw=umlorange,fill=umlorangelt,rounded corners=3pt,text width=5.4cm,
+        align=left,font=\scriptsize,inner sep=5pt] (c) at (0,-1.4)
+    {\textbf{Community} \hfill \emph{who wants it}\\
+     \tiny holds, queues, lists, recommendations};
+  \node[font=\tiny,text=umlgrey,text width=5.6cm,align=center] at (0,-2.7)
+    {The brief forces all three into one schema.};
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================= 3. users =================
+\begin{frame}{Five roles, one login, server-side control}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\begin{tabular}{@{}l p{4.6cm}@{}}
+\tabhead{Role} & \tabhead{Extra authority} \\
+Student   & lists, holds, wishlist, recommendations \\
+Professor & course reading lists marked authoritative \\
+Researcher& long loans, holds on reference material \\
+Staff     & member rights, staff loan rules \\
+Librarian & catalogue CRUD, issue/return, analytics \\
+\end{tabular}
+\vspace{3mm}
+
+{\small Authorisation is decided in the \textbf{domain layer} and
+enforced on every request. The interface only reflects a decision
+that has already been made.}
+\end{column}
+\begin{column}{0.46\textwidth}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[draw=umlgreen,fill=umlgreenlt,rounded corners=2pt,text width=4.6cm,
+        align=center,font=\scriptsize,inner sep=4pt] at (0,2.0)
+    {\textbf{Request}};
+  \node[draw=umlblue,fill=umllight,rounded corners=2pt,text width=4.6cm,
+        align=center,font=\scriptsize,inner sep=4pt] (m) at (0,0.6)
+    {Middleware\\ session $\rightarrow$ identity};
+  \node[draw=umlblue,fill=umllight,rounded corners=2pt,text width=4.6cm,
+        align=center,font=\scriptsize,inner sep=4pt] (p) at (0,-0.9)
+    {Policy check\\ \tiny \code{canView}/\code{canEdit}};
+  \node[draw=umlred,fill=umlredlt,rounded corners=2pt,text width=4.6cm,
+        align=center,font=\scriptsize,inner sep=4pt] (d) at (0,-2.4)
+    {Data layer\\ \tiny predicate composed into SQL};
+  \draw[->,umlgrey,line width=0.6pt] (0,1.6) -- (m.north);
+  \draw[->,umlgrey,line width=0.6pt] (m.south) -- (p.north);
+  \draw[->,umlgrey,line width=0.6pt] (p.south) -- (d.north);
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================= 4. feature map =================
+\begin{frame}{Six areas carry the whole system}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  % two rows of three --- exactly the six areas
+  \foreach \x/\t/\c in {%
+    -3.4/{Identity \& access}/umlblue,
+     0.0/{Catalogue}/umlgreen,
+     3.4/{Circulation}/umlsteel}{%
+    \node[draw=\c,fill=white,line width=0.7pt,rounded corners=3pt,
+          text width=2.9cm,minimum height=1.05cm,align=center,
+          font=\scriptsize\bfseries,inner sep=2pt] at (\x,1.35) {\t};}
+  \foreach \x/\t/\c in {%
+    -3.4/{Holds \& queue}/umlpurple,
+     0.0/{Curation \& social}/umlorange,
+     3.4/{Discovery \& insight}/umlred}{%
+    \node[draw=\c,fill=white,line width=0.7pt,rounded corners=3pt,
+          text width=2.9cm,minimum height=1.05cm,align=center,
+          font=\scriptsize\bfseries,inner sep=2pt] at (\x,-0.85) {\t};}
+  \node[font=\tiny,text=umlgrey,text width=10.5cm,align=center] at (0,-2.15)
+    {Each area owns its tables and exposes a narrow service interface.
+     No module reads another module's tables directly.};
+\end{tikzpicture}
+\end{frame}
+
+% ================= 5. use case =================
+\begin{frame}{Use cases}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \draw[draw=umlblue!45,line width=0.8pt,rounded corners=4pt]
+        (-0.7,-2.9) rectangle (6.3,2.9);
+  \node[font=\scriptsize\bfseries,text=umlblue] at (2.8,3.2) {Library system};
+
+  \node[usecase,text width=2.15cm] (u1) at (0.7,2.05)  {Search catalogue};
+  \node[usecase,text width=2.15cm] (u2) at (0.7,0.0)   {Place / cancel hold};
+  \node[usecase,text width=2.15cm] (u3) at (0.7,-2.05) {Build reading list};
+  \node[usecase,text width=2.15cm] (u4) at (4.5,2.05)  {Issue \& return};
+  \node[usecase,text width=2.15cm] (u5) at (4.5,0.0)   {Manage catalogue};
+  \node[usecase,text width=2.15cm] (u6) at (4.5,-2.05) {View analytics};
+
+  \node[actor,minimum width=1.75cm] (st) at (-2.7,1.55) {Student};
+  \node[actor,minimum width=1.75cm] (pr) at (-2.7,-0.45) {Professor};
+  \node[actor,fill=umlpurple!8,draw=umlpurple,minimum width=1.75cm]
+        (lb) at (8.3,0.6) {Librarian};
+
+  \foreach \u in {u1,u2,u3}{\draw[umlsteel,line width=0.5pt] (st.east) -- (\u.west);}
+  \foreach \u in {u1,u3}{\draw[umlorange,line width=0.5pt] (pr.east) -- (\u.west);}
+  \foreach \u in {u4,u5,u6}{\draw[umlpurple,line width=0.5pt] (lb.west) -- (\u.east);}
+\end{tikzpicture}
+\end{frame}
+
+% ================= 6. architecture =================
+\begin{frame}{Architecture: a modular monolith}
+\begin{columns}[T]
+\begin{column}{0.62\textwidth}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[draw=umlblue,fill=umllight,rounded corners=2pt,text width=7.0cm,
+        align=center,font=\scriptsize,inner sep=3pt] (c) at (0,2.5)
+    {\textbf{Browser} --- members and librarian console};
+  \node[draw=umlblue,fill=umllight,rounded corners=2pt,text width=7.0cm,
+        align=center,font=\scriptsize,inner sep=3pt] (e) at (0,1.3)
+    {\textbf{CloudFront + WAF} --- assets, covers, rate limits};
+  \node[draw=umlsteel,fill=white,rounded corners=2pt,text width=7.0cm,
+        align=center,font=\scriptsize,inner sep=3pt] (a) at (0,0.0)
+    {\textbf{Next.js} --- RSC pages $\cdot$ route handlers $\cdot$ RBAC middleware};
+  \node[draw=umlorange,fill=umlorangelt,rounded corners=2pt,text width=7.0cm,
+        align=center,font=\scriptsize,inner sep=3pt] (m) at (0,-1.3)
+    {\textbf{Domain modules} --- catalogue, circulation, holds, lists, discovery};
+  \node[draw=umlgreen,fill=umlgreenlt,rounded corners=2pt,text width=7.0cm,
+        align=center,font=\scriptsize,inner sep=3pt] (d) at (0,-2.6)
+    {\textbf{PostgreSQL} $\cdot$ \textbf{S3} $\cdot$ \textbf{SQS} $\cdot$ \textbf{SES}};
+  \foreach \u/\v in {c/e,e/a,a/m,m/d}{%
+    \draw[->,umlgrey,line width=0.6pt] (\u.south) -- (\v.north);}
+\end{tikzpicture}
+\end{column}
+\begin{column}{0.34\textwidth}
+\textbf{\small Why one deployable?}
+\begin{itemize}\small
+  \item Finished this semester, not theoretically scalable
+  \item One schema, one migration path, one CI pipeline
+  \item Module boundaries make a later split possible
+  \item Async work (mail, sweeps) leaves the request path
+\end{itemize}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================= 7. data model =================
+\begin{frame}{The rule that shapes the schema: a book is not a copy}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[draw=umlgreen,fill=umlgreenlt,rounded corners=2pt,text width=2.5cm,
+        align=center,font=\scriptsize,inner sep=3pt] (au) at (-3.7,2.5) {authors};
+  \node[draw=umlblue,fill=umllight,rounded corners=2pt,text width=2.5cm,
+        align=center,font=\scriptsize,inner sep=3pt] (bk) at (0,2.5) {\textbf{books}\\\tiny the work};
+  \node[draw=umlgreen,fill=umlgreenlt,rounded corners=2pt,text width=2.5cm,
+        align=center,font=\scriptsize,inner sep=3pt] (su) at (3.7,2.5) {subjects};
+
+  \node[draw=umlblue,fill=umllight,rounded corners=2pt,text width=2.5cm,
+        align=center,font=\scriptsize,inner sep=3pt] (us) at (-3.7,0.6) {users};
+  \node[draw=umlblue,fill=umllight,rounded corners=2pt,text width=2.5cm,
+        align=center,font=\scriptsize,inner sep=3pt] (ed) at (0,0.6) {\textbf{editions}\\\tiny the published form};
+
+  \node[draw=umlblue,fill=umllight,rounded corners=2pt,text width=2.7cm,
+        align=center,font=\scriptsize,inner sep=3pt] (ce) at (0,-1.4) {\textbf{catalogue\_entries}\\\tiny the physical copy};
+  \node[draw=umlorange,fill=umlorangelt,rounded corners=2pt,text width=2.5cm,
+        align=center,font=\scriptsize,inner sep=3pt] (ln) at (3.7,-1.4) {loans};
+
+  \draw[umlgrey,line width=0.55pt] (au.east) -- (bk.west);
+  \draw[umlgrey,line width=0.55pt] (bk.east) -- (su.west);
+  \draw[umlgrey,line width=0.55pt] (bk.south) -- (ed.north);
+  \draw[umlgrey,line width=0.55pt] (ed.south) -- (ce.north);
+  \draw[umlgrey,line width=0.55pt] (ce.east) -- (ln.west);
+  \draw[umlgrey,line width=0.55pt] (us.south) -- (-3.7,-2.2)
+        -- (3.7,-2.2) -- (ln.south);
+
+  \node[font=\tiny,text=umlgrey,text width=9.6cm,align=center] at (0.4,-2.95)
+    {Holds queue for a \emph{book}; loans attach to a \emph{copy}.
+     That single distinction makes queueing and multi-edition titles correct.};
+\end{tikzpicture}
+\end{frame}
+
+% ================= 8. classes =================
+\begin{frame}{Domain classes carry the behaviour}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[draw=umlblue,fill=umllight,rounded corners=2pt,text width=2.9cm,
+        align=left,font=\scriptsize,inner sep=3pt] (me) at (-3.9,1.5)
+    {\centering\bfseries Member\par\vspace{1pt}\hrule\vspace{1pt}
+     \tiny -- id, email, role\par\vspace{1pt}\hrule\vspace{1pt}
+     \tiny + canBorrow()\par
+     \tiny + holdPosition(book)\par};
+  \node[draw=umlblue,fill=umllight,rounded corners=2pt,text width=2.9cm,
+        align=left,font=\scriptsize,inner sep=3pt] (bk) at (0,1.5)
+    {\centering\bfseries Book\par\vspace{1pt}\hrule\vspace{1pt}
+     \tiny -- id, title, pubYear\par\vspace{1pt}\hrule\vspace{1pt}
+     \tiny + availableCopies()\par
+     \tiny + queueLength()\par};
+  \node[draw=umlblue,fill=umllight,rounded corners=2pt,text width=2.9cm,
+        align=left,font=\scriptsize,inner sep=3pt] (rl) at (3.9,1.5)
+    {\centering\bfseries ReadingList\par\vspace{1pt}\hrule\vspace{1pt}
+     \tiny -- title, visibility\par\vspace{1pt}\hrule\vspace{1pt}
+     \tiny + canView(user)\par
+     \tiny + canEdit(user)\par};
+  \node[draw=umlpurple,fill=umlpurplelt,rounded corners=2pt,text width=2.9cm,
+        align=left,font=\scriptsize,inner sep=3pt] (hd) at (0,-1.5)
+    {\centering\bfseries Hold\par\vspace{1pt}\hrule\vspace{1pt}
+     \tiny -- queueSeq, status\par\vspace{1pt}\hrule\vspace{1pt}
+     \tiny + position(): int\par
+     \tiny + cancel(), expire()\par};
+
+  \draw[umlgrey,line width=0.6pt] (bk.south) -- (hd.north);
+  \draw[umlgrey,line width=0.6pt] (me.south east) -- (hd.west);
+  \draw[umlgrey,line width=0.6pt] (me.north) -- ++(0,1.0) -| (rl.north);
+  \node[glabel] at (0.3,-0.55) {1 : 0..*};
+  \node[glabel] at (-2.1,-0.25) {1 : 0..*};
+  \node[glabel] at (2.6,2.85) {1 : 0..*};
+\end{tikzpicture}
+\end{frame}
+
+% ================= 9. sequence =================
+\begin{frame}{Key flow: placing a hold}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[draw=umlblue,fill=umllight,minimum width=2.3cm,minimum height=0.5cm,
+        align=center,font=\tiny\bfseries,inner sep=1pt] (p1) at (0,4.2) {Member};
+  \node[draw=umlblue,fill=umllight,minimum width=2.3cm,minimum height=0.5cm,
+        align=center,font=\tiny\bfseries,inner sep=1pt] (p2) at (3.3,4.2) {Route handler};
+  \node[draw=umlblue,fill=umllight,minimum width=2.3cm,minimum height=0.5cm,
+        align=center,font=\tiny\bfseries,inner sep=1pt] (p3) at (6.6,4.2) {HoldService};
+  \node[draw=umlgreen,fill=umlgreenlt,minimum width=2.3cm,minimum height=0.5cm,
+        align=center,font=\tiny\bfseries,inner sep=1pt] (p4) at (9.9,4.2) {PostgreSQL};
+
+  \foreach \p in {p1,p2,p3,p4}{%
+    \draw[densely dashed,umlgrey,line width=0.4pt] (\p.south) -- (\p.south |- 0,0.2);}
+  \draw[draw=umlblue!60,fill=umlblue!12,line width=0.4pt]
+        (6.45,3.75) rectangle (6.75,1.05);
+
+  \draw[->,line width=0.5pt] (0,3.65) -- (3.3,3.65)
+    node[midway,font=\tiny,fill=white,inner sep=1pt] {POST hold};
+  \draw[->,line width=0.5pt] (3.3,3.10) -- (6.6,3.10)
+    node[midway,font=\tiny,fill=white,inner sep=1pt] {placeHold()};
+  \draw[->,line width=0.5pt] (6.6,2.55) -- (9.9,2.55)
+    node[midway,font=\tiny,fill=white,inner sep=1pt] {lock + read availability};
+  \draw[->,dashed,umlgrey,line width=0.4pt] (9.9,2.00) -- (6.6,2.00)
+    node[midway,font=\tiny,fill=white,inner sep=1pt] {0 available};
+  \draw[->,line width=0.5pt] (6.6,1.45) -- (9.9,1.45)
+    node[midway,font=\tiny,fill=white,inner sep=1pt] {INSERT hold \(\rightarrow\) seq 4};
+  \draw[->,line width=0.5pt] (6.6,0.90) -- (9.9,0.90)
+    node[midway,font=\tiny,fill=white,inner sep=1pt] {COMMIT};
+  \draw[->,dashed,umlgrey,line width=0.4pt] (6.6,0.40) -- (3.3,0.40)
+    node[midway,font=\tiny,fill=white,inner sep=1pt] {position 4};
+
+  \node[draw=umlred!70,fill=umlredlt,rounded corners=2pt,align=left,
+        font=\scriptsize,text width=10.2cm,inner sep=3pt] at (4.8,-0.95)
+    {\textbf{alt} available $>0$ $\rightarrow$ \code{409 BOOK_AVAILABLE}, offer a direct borrow.\\
+     \textbf{alt} hold exists $\rightarrow$ \code{409 HOLD_EXISTS} with the current position.};
+\end{tikzpicture}
+\end{frame}
+
+% ================= 10. state =================
+\begin{frame}{Hold lifecycle}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[state,minimum width=2.2cm] (q)  at (-3.6,1.2) {QUEUED};
+  \node[state,minimum width=2.2cm] (r)  at (0,1.2)  {READY};
+  \node[state,minimum width=2.2cm] (f)  at (3.6,1.2) {FULFILLED};
+  \node[state,minimum width=2.2cm] (c)  at (-3.6,-1.4) {CANCELLED};
+  \node[state,minimum width=2.2cm] (x)  at (0,-1.4)  {EXPIRED};
+
+  \draw[->,line width=0.55pt] (q) -- (r)
+    node[midway,above,font=\tiny] {copy returned $\wedge$ pos $=1$};
+  \draw[->,line width=0.55pt] (r) -- (f)
+    node[midway,above,font=\tiny] {collected $\le 72$h};
+  \draw[->,line width=0.55pt] (q.south) -- (c.north)
+    node[midway,right,font=\tiny] {member cancels};
+  \draw[->,line width=0.55pt] (r.south) -- (x.north)
+    node[midway,right,font=\tiny] {72h elapsed};
+
+  \node[font=\tiny,text=umlgrey,text width=11.4cm,align=center] at (0,-2.5)
+    {\code{queue\_seq} is unique and monotone per book. Cancellation deletes
+     the row and lets positions shift implicitly --- no renumbering storm.};
+\end{tikzpicture}
+\end{frame}
+
+% ================= 11. search =================
+\begin{frame}{Search: PostgreSQL does the work}
+\begin{columns}[T]
+\begin{column}{0.48\textwidth}
+\textbf{\small One query, one plan}
+\begin{itemize}\small
+  \item Weighted \code{tsvector}: title A, authors B, subjects C
+  \item GIN index for full-text; trigram index for typos
+  \item Facets are B-tree predicates in the \emph{same} query
+  \item Rank = \code{ts\_rank\_cd} + availability prior
+  \item API returns the reason a row matched
+\end{itemize}
+\end{column}
+\begin{column}{0.5\textwidth}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[draw=umlblue,fill=umllight,rounded corners=2pt,text width=5.4cm,
+        align=left,font=\tiny,inner sep=4pt] at (0,2.2)
+    {\textbf{Input}\\ \emph{``le guin''} + subject: fiction + year $\ge$ 1970};
+  \node[draw=umlsteel,fill=white,rounded corners=2pt,text width=5.4cm,
+        align=left,font=\tiny,inner sep=4pt] (p) at (0,0.7)
+    {\textbf{Planner}\\[1pt]
+     GIN bitmap $\cap$ B-tree year $\cap$ B-tree subject};
+  \node[draw=umlgreen,fill=umlgreenlt,rounded corners=2pt,text width=5.4cm,
+        align=left,font=\tiny,inner sep=4pt] at (0,-0.9)
+    {\textbf{Output}\\ ranked rows, each with \code{matchReason}};
+  \node[draw=umlorange,fill=umlorangelt,rounded corners=2pt,text width=5.4cm,
+        align=left,font=\tiny,inner sep=4pt] at (0,-2.2)
+    {\textbf{Fallback}\\ trigram similarity when FTS finds $<3$ rows};
+  \draw[->,umlgrey,line width=0.5pt] (0,1.55) -- (p.north);
+  \draw[->,umlgrey,line width=0.5pt] (p.south) -- (0,-0.35);
+  \draw[->,dashed,umlgrey,line width=0.5pt] (p.east) -- (2.9,-0.9);
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================= 12. lists =================
+\begin{frame}{Reading lists: visibility is a value, enforcement is code}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\begin{tabular}{@{}l p{4.7cm}@{}}
+\tabhead{Visibility} & \tabhead{Who can read} \\
+\code{PRIVATE}     & owner only \\
+\code{UNLISTED}    & anyone with the link, not indexed \\
+\code{INSTITUTION} & any signed-in member \\
+\code{PUBLIC}      & anyone, including the public catalogue \\
+\end{tabular}
+\vspace{3mm}
+
+{\small Collaborators are rows in \code{list\_collaborators} with
+\code{EDITOR} or \code{VIEWER}. One \code{canView}/\code{canEdit}
+predicate is used by every read and write path, and is unit-tested
+against a truth table.}
+\end{column}
+\begin{column}{0.46\textwidth}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[draw=umlorange,fill=umlorangelt,rounded corners=2pt,text width=3.0cm,
+        align=center,font=\scriptsize,inner sep=4pt] (l) at (0,2.3)
+    {\textbf{reading\_lists}\\ \tiny owner, type, visibility};
+  \node[draw=umlgreen,fill=umlgreenlt,rounded corners=2pt,text width=3.0cm,
+        align=center,font=\tiny,inner sep=4pt] (c) at (-1.8,0.2)
+    {list\_collaborators\\ \tiny permission};
+  \node[draw=umlgreen,fill=umlgreenlt,rounded corners=2pt,text width=3.0cm,
+        align=center,font=\tiny,inner sep=4pt] (i) at (1.8,0.2)
+    {list\_items\\ \tiny position, note};
+  \node[draw=umlblue,fill=umllight,rounded corners=2pt,text width=3.2cm,
+        align=center,font=\tiny,inner sep=4pt] (u) at (-1.8,-1.8) {users};
+  \node[draw=umlblue,fill=umllight,rounded corners=2pt,text width=3.2cm,
+        align=center,font=\tiny,inner sep=4pt] (b) at (1.8,-1.8) {books};
+  \draw[umlgrey,line width=0.5pt] (l.south) -- (c.north);
+  \draw[umlgrey,line width=0.5pt] (l.south) -- (i.north);
+  \draw[umlgrey,line width=0.5pt] (c.south) -- (u.north);
+  \draw[umlgrey,line width=0.5pt] (i.south) -- (b.north);
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================= 13. recommendations =================
+\begin{frame}{Recommendations: suggest, never assert}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[draw=umlorange,fill=umlorangelt,rounded corners=2pt,text width=3.0cm,
+        align=center,font=\tiny,inner sep=3pt] (s1) at (-4.6,0)
+    {\textbf{Profile}\\ loans, wishlist, ratings, list items};
+  \node[draw=umlorange,fill=umlorangelt,rounded corners=2pt,text width=3.0cm,
+        align=center,font=\tiny,inner sep=3pt] (s2) at (-1.5,0)
+    {\textbf{Candidates}\\ subject, author, co-borrow, trending};
+  \node[draw=umlorange,fill=umlorangelt,rounded corners=2pt,text width=3.0cm,
+        align=center,font=\tiny,inner sep=3pt] (s3) at (1.6,0)
+    {\textbf{Score}\\ cosine + popularity prior};
+  \node[draw=umlorange,fill=umlorangelt,rounded corners=2pt,text width=3.0cm,
+        align=center,font=\tiny,inner sep=3pt] (s4) at (4.7,0)
+    {\textbf{Diversify}\\ MMR, caps per author};
+
+  \foreach \a/\b in {s1/s2,s2/s3,s3/s4}{%
+    \draw[->,umlgrey,line width=0.6pt] (\a.east) -- (\b.west);}
+
+  \node[draw=umlred,fill=umlredlt,rounded corners=2pt,text width=9.4cm,
+        align=center,font=\tiny,inner sep=3pt] at (0,-1.7)
+    {\textbf{Cold start}: fewer than three signals $\rightarrow$ subject-level
+     trend, then 90-day loan count. Every result carries a one-line reason.};
+  \node[font=\tiny,text=umlgrey,text width=10cm,align=center] at (0,-2.7)
+    {Presented as possibilities to browse. Never proof of quality, never a
+     claim that a book suits the reader.};
+\end{tikzpicture}
+\end{frame}
+
+% ================= 14. deployment =================
+\begin{frame}{AWS deployment}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \node[draw=umlblue,fill=umllight,rounded corners=2pt,text width=2.6cm,
+        align=center,font=\tiny,inner sep=3pt] (r53) at (-4.8,1.5) {Route 53\\ + WAF};
+  \node[draw=umlblue,fill=umllight,rounded corners=2pt,text width=2.6cm,
+        align=center,font=\tiny,inner sep=3pt] (cf) at (-1.6,1.5) {CloudFront};
+  \node[draw=umlsteel,fill=white,rounded corners=2pt,text width=2.6cm,
+        align=center,font=\tiny,inner sep=3pt] (ecs) at (1.6,1.5) {ECS Fargate\\ Next.js};
+  \node[draw=umlgreen,fill=umlgreenlt,rounded corners=2pt,text width=2.6cm,
+        align=center,font=\tiny,inner sep=3pt] (rds) at (4.8,1.5) {RDS\\ PostgreSQL 16};
+  \node[draw=umlgreen,fill=umlgreenlt,rounded corners=2pt,text width=2.6cm,
+        align=center,font=\tiny,inner sep=3pt] (s3) at (-4.8,-1.5) {S3\\ covers, exports};
+  \node[draw=umlgreen,fill=umlgreenlt,rounded corners=2pt,text width=2.6cm,
+        align=center,font=\tiny,inner sep=3pt] (sqs) at (-1.6,-1.5) {SQS\\ jobs};
+  \node[draw=umlgreen,fill=umlgreenlt,rounded corners=2pt,text width=2.6cm,
+        align=center,font=\tiny,inner sep=3pt] (ses) at (1.6,-1.5) {SES\\ email};
+  \node[draw=umlgrey,fill=umlgreybg,rounded corners=2pt,text width=2.6cm,
+        align=center,font=\tiny,inner sep=3pt] (cw) at (4.8,-1.5) {CloudWatch\\ + Sentry};
+
+  \foreach \a/\b in {r53/cf,cf/ecs,ecs/rds,ecs/s3,ecs/sqs,sqs/ses,ecs/cw}{%
+    \draw[->,umlgrey,line width=0.5pt] (\a) -- (\b);}
+  \node[font=\tiny,text=umlgrey] at (0,-2.7)
+    {Presigned uploads keep image bytes out of the database and off the app servers.};
+\end{tikzpicture}
+\end{frame}
+
+% ================= 15. milestones =================
+\begin{frame}{Six milestones, each with a demonstrable exit}
+\begin{columns}[T]
+\begin{column}{0.56\textwidth}
+\small
+\begin{tabular}{@{}l p{3.0cm}@{}}
+\tabhead{M} & \tabhead{Exit criterion} \\
+M1 Foundation & role-appropriate sign-in; clean migrate from empty \\
+M2 Catalogue & correct search on seed data; duplicate ISBN blocked \\
+M3 Circulation & full borrow cycle, zero availability drift \\
+M4 Holds & 30 concurrent requests $\rightarrow$ gap-free queue \\
+M5 Curation & private list unreachable via any endpoint \\
+M6 Discovery & recommendations with reasons, warm and cold \\
+\end{tabular}
+\end{column}
+\begin{column}{0.42\textwidth}
+\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+  \foreach \y/\t in {2.4/M1, 1.5/M2, 0.6/M3, -0.3/M4, -1.2/M5, -2.1/M6}{%
+    \node[draw=umlblue,fill=umllight,rounded corners=6pt,text width=2.4cm,
+          align=center,font=\tiny,inner sep=2pt] at (0,\y) {\t};}
+  \draw[->,umlblue,line width=0.8pt] (0,3.0) -- (0,-2.7);
+  \node[font=\tiny,text=umlgrey,text width=3.2cm,align=center] at (0,-3.2)
+    {M1--M4 alone is a defensible demo.};
+\end{tikzpicture}
+\end{column}
+\end{columns}
+\end{frame}
+
+% ================= 16. risks =================
+\begin{frame}{What could go wrong, and what we do about it}
+\begin{columns}[T]
+\begin{column}{0.5\textwidth}
+\textbf{\small Highest risk}
+\begin{itemize}\small
+  \item \textbf{Queue races.} Single locked transaction per mutation,
+        monotone sequence, concurrent tests in CI.
+  \item \textbf{Scope creep to a full ILS.} The six-area boundary is the
+        contract; ideas go to a parking lot.
+\end{itemize}
+\end{column}
+\begin{column}{0.46\textwidth}
+\textbf{\small Medium risk}
+\begin{itemize}\small
+  \item \textbf{Search quality.} Fix a query set and expected relevance
+        before tuning; filters are the reliable path.
+  \item \textbf{Catalogue data quality.} Normalise ISBN, fuzzy title
+        fallback, librarian merge tool.
+  \item \textbf{Cold start looks random.} Always show a reason.
+\end{itemize}
+\end{column}
+\end{columns}
+\vspace{4mm}
+\begin{keybox}[The principle that keeps us honest]
+\small Catalogue availability, borrowing records, and hold queues are three
+different things. We never let a list, a recommendation, or a dashboard imply
+a book is on the shelf when it is not.
+\end{keybox}
+\end{frame}
+
+% ================= 17. summary =================
+\begin{frame}{Summary}
+\begin{itemize}
+  \item \textbf{Problem:} reading lists unmodelled, demand invisible,
+        discovery keyword-only.
+  \item \textbf{Shape:} modular monolith --- Next.js, PostgreSQL, S3, SQS ---
+        six modules with hard boundaries.
+  \item \textbf{Depth:} three mechanisms get disproportionate attention ---
+        availability, hold queues, list visibility --- because that is where
+        library systems fail.
+  \item \textbf{Proof:} every milestone exits on a demonstrable behaviour,
+        and the two plausible races are tested on purpose.
+\end{itemize}
+\vspace{5mm}
+\begin{center}
+{\large\color{umlblue}\bfseries Thank you --- questions welcome}
+\end{center}
+\end{frame}
+
+\end{document}

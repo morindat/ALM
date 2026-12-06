@@ -1,0 +1,365 @@
+% ============================================================
+%  Project4_Plan.tex -- high-level implementation plan
+%  Compile: pdflatex Project4_Plan.tex  (twice)
+% ============================================================
+\documentclass[11pt,a4paper]{article}
+\input{preamble}
+
+\begin{document}
+
+% ================= title block =================
+\begin{center}
+  {\color{umlblue}\rule{\linewidth}{1.2pt}}\\[6pt]
+  {\LARGE\bfseries \projecttitle}\\[4pt]
+  {\large Implementation Plan and High-Level Design}\\[6pt]
+  {\color{umlblue}\rule{\linewidth}{0.6pt}}\\[8pt]
+  {\normalsize \coursecode\ --- \coursename}\\[2pt]
+  {\normalsize \department, \university}\\[8pt]
+  \begin{tabular}{@{}ll@{}}
+    \textbf{Team} & \teamname \\[2pt]
+    \textbf{Members} & \memberAname\ (\memberAroll) \\
+                     & \memberBname\ (\memberBroll) \\[2pt]
+    \textbf{Repository} & \repolink \\[2pt]
+    \textbf{Date} & \plandate \\
+  \end{tabular}\\[6pt]
+  {\color{umlblue}\rule{\linewidth}{0.6pt}}
+\end{center}
+
+\vspace{-4pt}
+
+% ================= 1 =================
+\section{Purpose and Scope of This Document}
+This document is the team's internal plan for building the Ashoka University Library
+Management and Book Discovery System. It is deliberately shorter and less formal than the
+Assignment~4 specification: it exists to answer three practical questions before coding
+begins.
+
+\begin{itemize}
+  \item \textbf{What exactly are we building?} The system boundaries, the five user roles,
+        and the six functional areas that carry almost all of the complexity.
+  \item \textbf{How is it built?} The module decomposition, the data model, and the two or
+        three mechanisms where the real engineering difficulty sits --- availability,
+        hold queues, and list visibility.
+  \item \textbf{In what order, and how do we know it works?} A six-milestone delivery plan
+        with concrete exit criteria per milestone, and the quality gates that must pass
+        before a milestone is called done.
+\end{itemize}
+
+Design rationale in the depth required by the assessment lives in the Assignment~4
+specification; this plan refers to it rather than repeating it.
+
+% ================= 2 =================
+\section{The Problem in Brief}
+Ashoka's library currently works the way most university libraries do: holdings are
+discoverable through a catalogue that is honest about what exists but poor at helping a
+reader decide what to read next, and the social layer around reading --- what a professor
+assigned, what a peer recommends, what a reading group is working through --- lives in
+WhatsApp groups, shared drives, and printed course outlines.
+
+Three specific gaps motivate the project.
+
+\begin{enumerate}
+  \item \textbf{Reading lists have no home.} A course reading list is a real artefact with
+        an owner, an audience, and a lifespan, but it is not modelled anywhere. It cannot be
+        searched, reused next semester, or handed to a co-instructor.
+  \item \textbf{Demand is invisible.} When a book is out, a reader has no way to see how
+        many people are waiting or where they stand. Librarians cannot see aggregate demand
+        for a title, so acquisition decisions are made without evidence.
+  \item \textbf{Discovery is keyword-only.} A reader who enjoyed a book has no
+        low-effort route to a next book, even though the library holds the borrowing history
+        that would make such a route possible.
+\end{enumerate}
+
+The system addresses these three gaps while keeping circulation honest: the platform models
+availability, loans, and hold queues as three distinct things, and never lets a
+recommendation or a list pretend a book is on the shelf when it is not.
+
+% ================= 3 =================
+\section{System Overview}
+\subsection{What the system does}
+The application is a web platform with two faces over one database: a \emph{member
+experience} (search, hold, list, track, discover) and a \emph{librarian console} (catalogue
+maintenance, issue, return, reporting). Every capability the project brief requires maps to
+one of six functional areas.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}L{3.2cm} L{5.0cm} X@{}}
+\toprule
+\tabhead{Area} & \tabhead{What it owns} & \tabhead{Core operations} \\
+\midrule
+Identity \& access & accounts, roles, sessions & sign up, sign in, role assignment, permission checks \\
+Catalogue          & books, editions, copies, covers & create, edit, merge duplicates, withdraw, search, filter \\
+Circulation        & loans, due dates, fines & issue, renew, return, overdue sweep \\
+Holds              & queue per title & place, cancel, promote, expire, notify \\
+Curation \& social & reading lists, collaborators, visibility & create, add items, invite editors, publish, browse \\
+Discovery \& insight & profiles, recommendations, analytics & wishlist, reading history, ``for you'', trends \\
+\bottomrule
+\end{tabularx}
+\caption{The six functional areas and their responsibilities.}
+\label{tab:areas}
+\end{table}
+
+\subsection{Users and roles}
+Five roles share one login. Authorisation is enforced on the server for every request;
+the interface only ever \emph{reflects} a permission decision that has already been made
+in the domain layer.
+
+\begin{itemize}
+  \item \textbf{Student} --- search, borrow, hold, build personal and shared lists, wishlist.
+  \item \textbf{Professor} --- everything a student can do, plus course reading lists that
+        can be marked as the authoritative list for a course section.
+  \item \textbf{Researcher} --- long loan periods, the ability to place holds on reference
+        material, and list-building for projects.
+  \item \textbf{Staff} --- member privileges with staff loan rules.
+  \item \textbf{Librarian} --- full catalogue and circulation authority, plus analytics.
+        Deliberately \emph{not} granted the ability to edit another member's private list.
+\end{itemize}
+
+\subsection{The one rule that shapes the design}
+\emph{A book is not a copy.} The catalogue models the intellectual work (\code{books}), the
+published form (\code{editions}), and the physical object on a shelf
+(\code{catalogue_entries}). Availability, loans, and queue positions are properties of
+copies or editions --- never of the abstract work. Almost every subtle requirement in the
+brief (holds on unavailable books, queue position, multiple editions, duplicate detection)
+becomes tractable once this distinction is fixed early.
+
+% ================= 4 =================
+\section{Architecture at a Glance}
+We build a \textbf{modular monolith}: one Next.js deployment, one PostgreSQL database, but a
+strict internal module boundary per functional area, with each module owning its tables and
+exposing a narrow service interface. Communication between modules happens through those
+interfaces, not by reaching into another module's tables. This keeps the deployment simple
+--- appropriate for a project that must be finished and demonstrated this semester --- while
+preserving the option to extract a module later.
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/architecture}}
+\caption{Layered architecture. Each domain module owns its tables; the data-access layer is
+the only code that writes SQL. Dashed arrows carry asynchronous work (notification, overdue
+sweeps) through the job queue.}
+\label{fig:arch}
+\end{figure}
+
+Three decisions are worth calling out here, with the full comparison in the specification.
+
+\begin{enumerate}
+  \item \textbf{Rendering: server components first.} Catalogue and list pages are
+        server-rendered so that the first paint already contains real data and so that
+        permission checks happen before HTML is produced. Interactive pieces (facet panels,
+        drag-to-reorder within a list) are client components that call the API.
+  \item \textbf{Media: the database stores keys, never bytes.} Cover images are uploaded
+        directly to S3 using short-lived presigned URLs, validated server-side for type and
+        size, and served back through CloudFront. PostgreSQL holds only the object key,
+        MIME type, dimensions, and checksum.
+  \item \textbf{Async work goes through a queue.} Hold-ready notices, overdue reminders, and
+        analytics rollups run as jobs consuming from SQS. The request path never waits on an
+        email provider, and a failed notification is retried instead of failing the
+        transaction that produced it.
+\end{enumerate}
+
+% ================= 5 =================
+\section{Data Model}
+The schema is normalised to third normal form and split conceptually into two views for
+readability. The first covers the catalogue hierarchy; the second covers people, circulation,
+and curation.
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/erd_catalogue}}
+\caption{Catalogue view: work $\rightarrow$ edition $\rightarrow$ physical copy, with
+many-to-many authorship and subject classification.}
+\label{fig:erd-cat}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\resizebox{0.98\linewidth}{!}{\input{figures/erd_community}}
+\caption{Community view: users, loans, holds, wishlist, ratings, and reading lists with
+collaborators and ordered items.}
+\label{fig:erd-com}
+\end{figure}
+
+Two modelling choices drive most of the rest of the design.
+
+\begin{itemize}
+  \item \textbf{Holds attach to a book, loans attach to a copy.} A reader queues for
+        \emph{The Left Hand of Darkness}, not for a specific barcode, because any copy will
+        satisfy them. But when a copy is returned, exactly one physical item must be reserved
+        for the person at the head of the queue --- so promotion is a copy-level operation on a
+        book-level queue.
+  \item \textbf{Visibility is a value, enforcement is code.} A list stores
+        \code{visibility} $\in$ \{\code{PRIVATE}, \code{UNLISTED}, \code{INSTITUTION},
+        \code{PUBLIC}\} plus an explicit collaborator table. Storing that value does nothing
+        on its own: the list repository composes a row-level predicate into every query, and
+        a separate integration test asserts that a stranger cannot read a private list by
+        guessing its identifier.
+\end{itemize}
+
+% ================= 6 =================
+\section{Core Mechanics}
+\subsection{Catalogue search}
+Search is served by PostgreSQL itself rather than a separate search engine. A weighted
+\code{tsvector} column over title (weight A), author names (B), and subject labels (C) is
+maintained by trigger and indexed with GIN; a trigram index on the title provides typo
+tolerance for short queries. Facet filters (subject, year range, language, availability) are
+ordinary B-tree predicates combined with the text predicate in one query, so that a filtered
+search is still a single index-backed plan rather than a post-filter in application code.
+Relevance blends \code{ts_rank_cd} with a small availability and recency prior, and the API
+returns why a result matched.
+
+\subsection{Circulation and availability}
+Availability is \emph{derived, then cached}. The authoritative statement is a count of copies
+whose status is \code{AVAILABLE} for a given edition; the fast path reads a denormalised
+counter on the book row that is updated inside the same transaction as any state change. A
+nightly reconciliation job recomputes the counter from copies and reports drift, so a bug
+degrades into a stale number that gets corrected rather than into permanently wrong data.
+
+Issue and return are single transactions that (i) lock the copy row, (ii) verify the copy is
+available or held for this member, (iii) insert or close the loan, and (iv) enqueue any
+notification. Overdue detection is a scheduled sweep, not a computed-on-read property, so
+fines are stable and reproducible even if the job runs late.
+
+\subsection{Holds and the queue}
+A hold is created only when no copy is available. The queue is a total order per book given
+by a monotone \code{queue_seq} allocated inside the same locked transaction as the insert,
+with a partial unique index preventing a member from holding the same book twice
+concurrently. Position is \code{COUNT} of live holds with a smaller sequence --- cheap, and
+correct because sequences are never reused.
+
+Returning a copy triggers promotion: the copy is reserved for the head of the queue, the
+member is notified, and the hold becomes \code{READY} with a 72-hour expiry. Expiry promotes
+the next member. Cancellation deletes the row and lets the remaining positions shift
+implicitly --- we deliberately do not renumber eagerly, because renumbering is a write storm
+on a read-hot table for no observable benefit.
+
+\subsection{Reading lists and visibility}
+A list has an owner, a type (\code{PERSONAL}, \code{COURSE}, \code{THEMATIC}), and a
+visibility. Contributors are rows in \code{list_collaborators} carrying either
+\code{EDITOR} or \code{VIEWER} permission. Items are ordered by a fractional position so
+that dragging one item between two others writes a single row instead of renumbering the
+list. Every read and write path funnels through one \code{canView} / \code{canEdit}
+predicate, which is unit-tested against a truth table of roles and visibilities.
+
+\subsection{Discovery and recommendations}
+Recommendations are generated in three stages: candidate generation from subject
+co-occurrence, author affinity, and co-borrow patterns; scoring by cosine similarity over a
+sparse subject-and-author profile plus a popularity prior; and diversification so that the
+result is not eight books by one author. Cold start falls back to subject-level trends. Every
+recommendation carries a human-readable reason, and the interface presents it as a
+suggestion --- never as a claim about quality.
+
+\subsection{Analytics}
+Analytics are precomputed into daily rollup tables by a scheduled job, not computed on page
+load. Dashboards read rollups, which keeps the librarian view fast and keeps expensive
+aggregation off the primary at peak times.
+
+% ================= 7 =================
+\section{Technology and Deployment}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}L{3.0cm} L{4.4cm} X@{}}
+\toprule
+\tabhead{Layer} & \tabhead{Choice} & \tabhead{Reason} \\
+\midrule
+Frontend \& server & Next.js (App Router), TypeScript, Tailwind & one language across UI and API; server components make permission checks precede rendering \\
+Database & PostgreSQL 16 on RDS & relational integrity, full-text search, exclusion constraints, mature indexing \\
+Data access & typed SQL with a thin repository layer & explicit queries and query plans; no hidden N+1 from an ORM \\
+Object storage & S3 + CloudFront & presigned direct upload, CDN delivery, cheap durability \\
+Async & SQS + EventBridge & decouples notification and sweeps from the request path \\
+Email & SES & hold-ready and overdue notices \\
+Hosting & ECS Fargate behind an ALB, WAF, Route 53 & containerised deploy without cluster management \\
+Observability & CloudWatch, structured logs, Sentry & trace a slow query or a failed job end to end \\
+CI & GitHub Actions: lint, typecheck, migrate, test & the pipeline is the quality gate, not a human checklist \\
+\bottomrule
+\end{tabularx}
+\caption{Technology choices and the reason each was selected.}
+\label{tab:stack}
+\end{table}
+
+All environments run on AWS; local development uses Docker Compose with PostgreSQL and a
+local S3-compatible endpoint, so no feature depends on a laptop-only path.
+
+% ================= 8 =================
+\section{Delivery Plan}
+Six milestones. Each has an exit criterion that can be demonstrated, not merely asserted.
+
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}C{1.2cm} L{3.6cm} X L{3.4cm}@{}}
+\toprule
+\tabhead{\#} & \tabhead{Milestone} & \tabhead{Scope} & \tabhead{Exit criterion} \\
+\midrule
+M1 & Foundation & schema and migrations, auth, RBAC middleware, CI pipeline, seed catalogue from Open Library & a member and a librarian can sign in and see role-appropriate navigation; migrations run clean from empty \\
+M2 & Catalogue & CRUD for books/editions/copies, cover upload to S3, search with facets & title, author, subject, and year searches return correct results on the seeded catalogue; duplicate detection blocks a re-imported ISBN \\
+M3 & Circulation & issue, renew, return, overdue sweep, fines & a full borrow--renew--return cycle reconciles availability to zero drift; overdue sweep produces the expected fines on a fixture \\
+M4 & Holds & queue, promotion, expiry, notifications & thirty concurrent hold requests on one book produce a gap-free queue; returns promote in exactly the right order \\
+M5 & Curation & lists, collaborators, visibility, discovery feed & a private list is unreachable by a non-collaborator through any endpoint; a course list can be co-edited by two accounts \\
+M6 & Discovery \& analytics & profile, recommendations, rollups, dashboards & recommendations render with reasons for a cold and a warm profile; dashboards match hand-computed values on fixtures \\
+\bottomrule
+\end{tabularx}
+\caption{Milestones and their exit criteria.}
+\label{tab:milestones}
+\end{table}
+
+Feature freeze follows M6, leaving time for hardening: accessibility pass, load test at the
+target concurrency, and a scripted demo.
+
+% ================= 9 =================
+\section{Quality Plan}
+\begin{itemize}
+  \item \textbf{Test pyramid.} Domain logic (queue ordering, availability, visibility
+        predicates, fine calculation) is unit-tested without a database. Repository and
+        transaction behaviour is integration-tested against a real PostgreSQL instance in
+        CI. A small end-to-end suite covers the five user journeys we will demonstrate.
+  \item \textbf{Concurrency tests are first class.} The two places where a race is plausible
+        --- two members claiming the last copy, and two returns promoting the same hold --- get
+        scripted concurrent tests, because these are exactly the bugs that a manual demo hides.
+  \item \textbf{Data invariants as constraints.} Where the database can enforce a rule
+        (unique active hold per member per book, non-overlapping loans for one copy, positive
+        copy counts), it does, so application bugs cannot silently corrupt state.
+  \item \textbf{Review discipline.} AI-assisted code is treated as a proposal: it is read,
+        explained, and tested by a team member before it is merged. Any generated code that
+        nobody can explain is rejected regardless of whether it appears to work.
+\end{itemize}
+
+% ================= 10 =================
+\section{Risks and Mitigations}
+\begin{table}[H]
+\centering\small
+\begin{tabularx}{\linewidth}{@{}L{4.4cm} C{1.3cm} X@{}}
+\toprule
+\tabhead{Risk} & \tabhead{Severity} & \tabhead{Mitigation} \\
+\midrule
+Hold-queue races under concurrency & High & single locked transaction per mutation; monotone sequence; scripted concurrent tests in CI \\
+Scope creep towards a full ILS & High & the six-area boundary in \autoref{tab:areas} is the contract; new ideas go to a parking lot, not the sprint \\
+Search quality judged as poor & Medium & measure with a fixed query set and relevance expectations before tuning; ship filters as the reliable path \\
+Cataloguing data quality from Open Library & Medium & dedupe on normalised ISBN with fuzzy title fallback; librarian merge tool from M2 \\
+Cold-start recommendations look random & Medium & fall back to subject trends and always show a reason; never present an unexplained ranking \\
+Team availability during the semester & Medium & milestones sized so that M1--M4 alone constitute a defensible demo \\
+\bottomrule
+\end{tabularx}
+\caption{Principal risks.}
+\label{tab:risks}
+\end{table}
+
+% ================= 11 =================
+\section{Explicitly Out of Scope}
+We state these so that effort is not spent defending the boundary later. The system does not
+integrate with the university's existing library management system, does not process
+payments, does not scan or store full-text book content, does not implement inter-library
+loans, does not run arbitrary user-submitted code, and does not attempt real-time
+multiplayer features. Barcode scanning is assumed to be handled by a keyboard-wedge scanner
+that types into the issue field.
+
+% ================= 12 =================
+\section{Summary}
+The plan is deliberately conservative about technology and ambitious only where the brief
+demands it. One database, one deployable, six modules with hard boundaries, and three
+mechanisms --- availability, hold queues, list visibility --- that receive disproportionate
+design attention because they are where a library system actually fails. The milestone
+table ties each of those mechanisms to a demonstrable exit criterion, so progress is measured
+by working behaviour rather than by lines of code.
+
+\end{document}

@@ -1,0 +1,314 @@
+% ============================================================
+%  a4_s5_6.tex -- sections 5 and 6
+% ============================================================
+
+\section{System Behaviour and Functional Specification}
+
+\subsection{Major System Workflows}
+Three workflows carry most of the system's risk.
+
+\subsubsection{W1 --- Placing a hold on an unavailable book}
+\textbf{Initiation.} A signed-in member presses \emph{Place hold} on a book whose
+available-copy count is zero. \textbf{Input.} Member identity from the session,
+book identifier, current time.
+
+\textbf{Processing.} The service validates that the book exists and is not
+archived, opens a transaction, locks the book's availability row, re-reads the
+count, confirms that no copy is available, confirms that the member holds no live
+hold on this book, allocates the next queue sequence, inserts the hold, and
+commits. Only after commit is \code{hold.placed} published.
+
+\textbf{Output.} A hold in state \textsc{queued} with a position, returned to the
+caller; an event queued for the notification worker.
+
+\textbf{Failure handling.} A copy that became available between page load and
+submission is detected and returned as \code{409 BOOK\_AVAILABLE} with an
+invitation to borrow directly. A duplicate hold returns the existing position.
+Lock contention is retried twice with jitter before returning \code{503}.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.93\linewidth}{!}{\input{figures/seq_hold}}
+\caption{W1 as a sequence diagram. The event is published only after
+\texttt{COMMIT}, so a notice can never announce a hold that was rolled back.}
+\label{fig:seqhold}
+\end{figure}
+
+\subsubsection{W2 --- Issuing and returning a loan}
+\textbf{Initiation.} A librarian scans a member card and a copy barcode.
+\textbf{Input.} Member identifier, copy barcode, action.
+
+\textbf{Processing.} Issue and return share one transactional shape, differing in
+the direction of the copy status transition and in whether a queue is consulted.
+
+\begin{algorithm}[H]
+\caption{Issue a loan (transactional)}
+\begin{algorithmic}[1]
+\Require member $m$, copy barcode $c$
+\State begin transaction
+\State $copy \gets$ \Call{SelectForUpdate}{$c$}
+\If{$copy = \varnothing$} \Return \textsc{not found} \EndIf
+\If{$copy.status \neq \textsc{available}$} \Return \textsc{conflict}($copy.status$) \EndIf
+\State $p \gets$ \Call{LoanPolicy}{$m.role$}
+\If{\Call{ActiveLoans}{$m$} $\ge p.maxLoans$} \Return \textsc{conflict}(limit) \EndIf
+\If{\Call{UnpaidFines}{$m$} $> p.fineThreshold$} \Return \textsc{conflict}(fines) \EndIf
+\State \Call{Insert}{loans, $copy$, $m$, $now$, $now + p.days$}
+\State $copy.status \gets \textsc{on\_loan}$
+\State \Call{RecomputeAvailability}{$copy.edition$}
+\State commit;\quad \Call{Publish}{$loan.issued$}
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{State change and failure.} Return closes the loan and either frees the
+copy or reserves it for the queue head. Scanning a copy already on loan to the
+same member is idempotent and reports the existing due date; scanning a copy
+reserved for another member returns \code{409 HOLD\_RESERVED} naming the
+reservation.
+
+\subsubsection{W3 --- Publishing and discovering a reading list}
+\textbf{Initiation.} A professor creates a list from a course page, or a member
+from their profile. \textbf{Input.} Title, description, type, ordered items with
+optional notes, visibility, and invitations.
+
+\textbf{Processing.} Items are validated against the catalogue (archived books
+refused), positions are assigned with gaps so later reordering is cheap, and the
+author becomes owner. At \textsc{institution} or \textsc{public} visibility the
+list becomes eligible for discovery, where the visibility predicate is composed
+into the SQL rather than applied after retrieval.
+
+\textbf{Output.} A shareable list page showing live availability per item;
+contributions to the \emph{frequently curated} rollup and to every contributor's
+recommendation signal. \textbf{Failure.} Publishing no items returns \code{400
+EMPTY\_LIST}; a collaborator without \textsc{editor} permission receives
+\code{403} from the domain layer even if the interface was bypassed.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.8\linewidth}{!}{\input{figures/state_hold}}
+\caption{Hold lifecycle. Every terminal transition releases a reserved copy.}
+\label{fig:statehold}
+\end{figure}
+
+\subsection{Use Cases}
+
+
+{\footnotesize
+\begin{longtable}{@{}L{1.0cm} L{3.0cm} L{7.4cm} L{4.2cm}@{}}
+\toprule
+\tabhead{UC} & \tabhead{Actor} & \tabhead{Main steps} & \tabhead{Expected result} \\
+\midrule
+\endfirsthead
+\toprule
+\tabhead{UC} & \tabhead{Actor} & \tabhead{Main steps} & \tabhead{Expected result} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+UC1 & All members & open catalogue $\rightarrow$ query $\rightarrow$ apply facets
+$\rightarrow$ open a result & ranked results with live availability; a detail page
+showing copies and queue length \\
+UC2 & Members & open an unavailable book $\rightarrow$ place hold & hold in
+\textsc{queued} with a numeric position \\
+UC3 & Librarian & scan member $\rightarrow$ scan copy $\rightarrow$ confirm &
+loan with a role-dependent due date; availability decremented \\
+UC4 & Librarian & scan a returned copy $\rightarrow$ confirm & loan closed, fine
+recorded if overdue, copy freed or reserved for the queue head \\
+UC5 & Professor, member & create list $\rightarrow$ add and order items
+$\rightarrow$ set visibility $\rightarrow$ publish & list visible to exactly the
+chosen audience, with live availability per item \\
+UC6 & Librarian & open dashboard $\rightarrow$ choose a period & popular and
+curated titles, subject trends, hold pressure for that period \\
+\end{longtable}
+}
+
+\subsubsection{Detailed use case: UC2 --- Place a hold}
+\textbf{Preconditions.} Member signed in and active; book exists and is not
+archived; no live hold by this member on this book.
+
+\textbf{Postconditions.} A hold in \textsc{queued} with a position unique for the
+book; the profile shows it; an event has been published. Availability is
+unchanged.
+
+\textbf{Alternative flows.} \textbf{A1} a copy became available $\rightarrow$
+\code{409 BOOK\_AVAILABLE}, hold not written. \textbf{A2} the member already holds
+it $\rightarrow$ \code{409 HOLD\_EXISTS} with the existing position. \textbf{A3}
+archived concurrently $\rightarrow$ \code{409 BOOK\_WITHDRAWN}. \textbf{A4} lock
+contention $\rightarrow$ two jittered retries, then \code{503}; the operation is
+idempotent per (member, book), so retrying is safe.
+
+\subsubsection{Detailed use case: UC5 --- Publish a reading list}
+\textbf{Preconditions.} Author signed in; every referenced book exists and is not
+archived.
+
+\textbf{Postconditions.} The list exists with the author as owner, items in the
+submitted order, the chosen visibility, and pending invitations recorded. It
+appears in discovery for exactly the viewers its visibility admits.
+
+\textbf{Alternative flows.} \textbf{A1} no items $\rightarrow$ \code{400
+EMPTY\_LIST}, saved as a draft. \textbf{A2} an archived book among the items
+$\rightarrow$ reported by identifier, publish refused, nothing silently dropped.
+\textbf{A3} a viewer attempts an edit $\rightarrow$ \code{403}; reaching this path
+implies a crafted request. \textbf{A4} visibility is downgraded while a stranger
+views $\rightarrow$ the next request is refused; no cache is served.
+
+\subsection{Error Conditions and Exception Handling}
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabularx}{\linewidth}{@{}L{1.0cm} L{3.5cm} L{3.2cm} X@{}}
+\toprule
+\tabhead{ID} & \tabhead{Error condition} & \tabhead{Detection} &
+\tabhead{Handling and feedback} \\
+\midrule
+ER1 & Hold on a book with a copy available & availability re-read inside the locked
+transaction & \code{409 BOOK\_AVAILABLE}; offer a direct borrow; nothing written \\
+ER2 & Duplicate live hold & partial unique index on (member, book) & \code{409
+HOLD\_EXISTS} with the existing position \\
+ER3 & Issue on an unavailable copy & status check under row lock & \code{409}
+naming the actual status; no loan created \\
+ER4 & Member over limit or with dues & policy lookup before insert & \code{409}
+with the blocking rule and the numbers \\
+ER5 & Two librarians issue the last copy & \code{SELECT ... FOR UPDATE} serialises
+them & the second sees \textsc{on\_loan} and is refused; never two loans for one
+copy \\
+ER6 & Cover of wrong type or oversize & validation before signing, plus a
+post-upload size check & \code{415}/\code{413} before upload completes; no orphan
+object \\
+ER7 & Notification provider down & asynchronous send with failure callback &
+hold stays \textsc{ready} and the copy stays reserved; retried with backoff and
+mirrored in-app; the loan transaction is never rolled back \\
+ER8 & List mutation without permission & policy predicate in the domain layer &
+\code{403} revealing nothing about the contents \\
+ER9 & Private list requested by id & predicate composed into SQL & \code{404}
+rather than \code{403}, so existence is not disclosed \\
+ER10 & Database down or query timeout & pool error, 5\,s statement timeout &
+\code{503} with a retry hint; reads degrade to cached pages; writes fail closed \\
+ER11 & Expiry sweep runs twice & job records its window and transitions only
+\textsc{ready} holds past expiry & idempotent; a second run changes nothing \\
+ER12 & Invalid ISBN submitted & ISBN-13 checksum & \code{400} pinpointing the
+field; record not created \\
+\bottomrule
+\end{tabularx}
+\caption{Error conditions, detection, and handling.}
+\label{tab:errors}
+\end{table}
+
+% ============================================================
+\section{System Architecture and Design}
+
+\subsection{Architecture Description}
+The system is a \textbf{layered modular monolith}: one deployable behind one load
+balancer, internally partitioned so that each functional area owns its data and
+exposes a narrow service interface.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.94\linewidth}{!}{\input{figures/architecture}}
+\caption{Architecture. Requests descend through edge, application, domain modules
+and a single data-access layer; asynchronous work leaves the request path through
+the queue (dashed).}
+\label{fig:arch}
+\end{figure}
+
+\textbf{Modules.} \emph{Identity \& access} owns accounts, sessions, roles and the
+policy predicates (\code{canView}, \code{canEdit}, \code{canIssue}), and knows
+nothing about books. \emph{Catalogue} is sole writer of works, editions and copies
+(\code{search}, \code{availability}, \code{mergeWorks}). \emph{Circulation} owns
+loans, renewals, returns, fines and loan policy. \emph{Holds} owns the queue
+(\code{place}, \code{position}, \code{promote}). \emph{Reading lists} owns lists,
+items, collaborators and visibility. \emph{Profiles} owns only personal tables and
+\emph{composes} the rest. \emph{Discovery}, \emph{Analytics}, \emph{Media} and
+\emph{Notifications} serve them.
+
+\textbf{Communication.} Synchronously through typed in-process interfaces with
+validated DTOs --- not HTTP, since both parties share a deployment and a network
+hop would add latency and a failure mode without adding isolation. Asynchronously
+through the queue for anything that must not block a request. Events are past-tense
+facts carrying identifiers, so consumers re-read current state rather than acting
+on a stale snapshot.
+
+\textbf{Separation of interface from logic.} Server components and route handlers
+call the same service functions, so no business rule lives in a component.
+Middleware resolves the session and attaches an actor; policy predicates are also
+called inside the domain services, so a service invoked from anywhere is safe.
+Client components are restricted to interaction: facets, drag-to-reorder, upload
+progress.
+
+\textbf{Persistence.} Exactly one layer issues SQL. Repositories take pooled
+connections, accept typed parameters and never accept SQL fragments from callers.
+A unit-of-work helper opens transactions, sets isolation and statement timeout,
+and commits or rolls back. Schema changes exist only as forward migrations
+committed with the code.
+
+\textbf{External services.} S3 and CloudFront are reached only through Media,
+which mints short-lived presigned URLs so bytes never traverse the application.
+SES is reached only through Notifications. Recommendations are deterministic and
+in-house (\S7.3); there is no external AI service in the request path, so every
+recommendation is the output of code we wrote and can test.
+
+\textbf{Error propagation.} Domain services raise typed errors
+(\code{Conflict}, \code{Forbidden}, \code{ValidationFailed}, \code{Unavailable})
+with machine-readable codes; route handlers map them to HTTP status and the
+interface renders the code as a sentence. Unexpected exceptions are logged with a
+request identifier and returned as \code{500} without internal detail. Every
+mutation is one transaction, so failure leaves no partial state; background jobs
+fail independently and never roll back a completed user action.
+
+\subsection{Design Decisions}
+
+\subsubsection{DD1 --- Modular monolith, not microservices}
+\textbf{Alternatives.} (a) Single-tier with no internal boundaries. (b)
+Microservices per area. (c) Modular monolith with enforced boundaries.
+
+\textbf{Selected (c).} For a two-person team on a semester timeline, (b) triples
+the operational surface --- service discovery, inter-service auth, distributed
+transactions across circulation and holds --- for a workload that needs no
+independent scaling. But (a) is what causes defects here: if Holds writes Loans'
+tables, the availability invariant becomes unenforceable.
+
+\textbf{Justification.} Promotions and loans must commit together, which is
+trivial in-process and hard across services. \textbf{Trade-offs.} No independent
+scaling or deployment; a slow query affects all. Extraction stays possible because
+cross-module table access is forbidden from day one.
+
+\subsubsection{DD2 --- Availability derived, with a maintained counter}
+\textbf{Alternatives.} (a) Count copies on every read. (b) A mutable
+\code{available\_count} as the source of truth. (c) Copy status as truth with the
+counter maintained transactionally as a cache.
+
+\textbf{Selected (c).} (a) is correct but turns every result page into an
+aggregation over copies, missing NFR-01. (b) is fast but lets the counter become
+the truth, so one buggy path corrupts availability permanently. (c) keeps the
+invariant checkable: the counter is written only inside the same transaction as
+the status change, and a nightly reconciliation recomputes it.
+
+\textbf{Trade-offs.} Two representations of one fact: every future path that
+changes copy status must touch the counter. Mitigated by a trigger as the single
+choke point plus a test asserting equality after randomised operation sequences.
+
+\subsubsection{DD3 --- PostgreSQL search, not an external engine}
+\textbf{Alternatives.} (a) \code{LIKE}/trigram only. (b) Elasticsearch/OpenSearch.
+(c) PostgreSQL full-text search with a trigram fallback.
+
+\textbf{Selected (c).} (b) is conventional at scale but is a second datastore that
+must be kept consistent --- a dual-write problem --- and cannot join a hold or loan
+transaction. For $10^4$ works and $5\times10^4$ copies, the built-in inverted index
+meets NFR-01.
+
+\textbf{Justification.} The index lives in the same database, so an edit and its
+index update commit together, with no indexing lag and no reconciliation job; one
+backup, one recovery target. \textbf{Trade-offs.} No custom analysers or
+aggregation pipelines, and search traffic loads the primary --- which is why
+NFR-09 pairs with a read replica. A corpus two orders of magnitude larger would
+reopen this.
+
+\subsubsection{DD4 --- Structural privacy in the list model}
+\textbf{Alternatives.} (a) Filter in the application after retrieval. (b) Compose
+the visibility predicate into every query at the repository level. (c) Row-level
+security in PostgreSQL.
+
+\textbf{Selected (b)}, with (c) noted as future hardening. (a) fails the first time
+a new query forgets the filter, and the failure is silent. (b) puts the predicate
+in the only place that builds list queries, so omitting it is visible in review.
+
+\textbf{Trade-offs.} The predicate must be threaded through each new query and
+complex queries get harder to read; we accept verbosity for the guarantee.

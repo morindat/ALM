@@ -1,0 +1,54 @@
+% ============================================================
+%  A4_PY.tex -- Assignment 4: Project Specification and System Analysis
+%  Team PY -- Project 4: Ashoka's Library Management and
+%              Book Discovery System
+%
+%  Compile:  pdflatex A4_PY.tex   (run twice for refs + page count)
+%  Output:   A4_PY.pdf
+% ============================================================
+\documentclass[10pt,a4paper]{article}
+\input{preamble}
+
+% ---------- requirement vs assumption markers ----------
+\newcommand{\req}{\textbf{[R]}}
+\newcommand{\asm}{\textbf{[A]}}
+\setcounter{tocdepth}{2}
+
+\begin{document}
+
+% ==================== title page ====================
+
+\begin{center}
+\vspace*{0.2cm}
+{\color{umlblue}\rule{\linewidth}{1.4pt}}\\[10pt]
+{\LARGE\bfseries \coursecode}\\[4pt]
+{\large \coursename}\\[2pt]
+{\normalsize \department, \university}\\[8pt]
+{\color{umlblue}\rule{\linewidth}{0.7pt}}\\[10pt]
+
+{\LARGE\bfseries Assignment 4}\\[4pt]
+{\Large Project Specification and System Analysis}\\[12pt]
+
+{\Large\bfseries\color{umlblue} \projecttitle}\\[4pt]
+{\normalsize Assigned Project 4 of 4 --- Group Assignment}\\[12pt]
+
+\begin{tabular}{@{}r@{\hspace{18pt}}l@{}}
+  \textbf{Team name}      & \teamname \\[6pt]
+  \textbf{Team member 1}  & \memberAname \\[2pt]
+  \textbf{Roll number}    & \memberAroll \\[8pt]
+  \textbf{Team member 2}  & \memberBname \\[2pt]
+  \textbf{Roll number}    & \memberBroll \\[8pt]
+  \textbf{Repository}     & \repolink \\[6pt]
+  \textbf{Date submitted} & \aFourDate \\
+\end{tabular}
+
+\end{center}
+\vspace{4pt}
+
+\input{a4_s1_2}
+\input{a4_s3_4}
+\input{a4_s5_6}
+\input{a4_s7}
+\input{a4_s8_9}
+
+\end{document}

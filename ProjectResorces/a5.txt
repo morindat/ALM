@@ -1,0 +1,635 @@
+CS-3810: Design Practices in Computer Science                                              Assignment 5
+
+
+                          Department of Computer Science
+                                          Ashoka University
+       Design Practices in Computer Science: CS-3810
+  Assignment 5: Technical Design, Testing and Development Plan
+
+
+     Assignment Type             Group Assignment
+     Maximum Marks               100
+     Submission Format           PDF generated from LATEX
+     Submission Platform         Google Classroom
+     Code Submission             Through the prescribed GitHub Classroom repository, as applicable
+     File Naming                 A5_<team-name>.pdf
+
+   Important Instructions
+
+   1. This is a common Assignment 5 for all DPCS project groups. Every team must follow the
+      same overall structure and answer the questions with respect to its assigned project.
+
+   2. Complete only the project-specific subsection corresponding to your assigned project in
+      Section 6. Do not answer the subsections for other projects.
+
+   3. Include the names and roll numbers of all team members, the assigned project title, and
+      the project repository link.
+
+   4. The submission must be prepared in LATEX and submitted as a compiled PDF.
+
+   5. This assignment builds on Assignment 4 and combines the technical-design, testing, UX,
+      and development-planning deliverables. Implementation and code-related deliverables must
+      be submitted separately through the prescribed repository, as applicable.
+
+   6. Do not repeat material from Assignment 4. Refer to its sections or requirement IDs where
+      earlier analysis is needed, and describe only the added detail, refinements, and changes.
+
+   7. Clearly distinguish requirements stated in the project description and Assignment 4 from
+      assumptions and decisions introduced by your team.
+
+   8. Justify the design decisions, technologies, and testing strategies introduced in this assignment.
+      Justifications already given in Assignment 4 need not be repeated.
+
+   9. Document significant AI assistance, the team’s validation, and whether suggestions were
+      accepted, modified, or rejected, continuing the AI Usage and Validation Log started in
+      Assignment 4. The responsible-AI requirements of Assignment 4, including not submitting
+      confidential information to external AI tools, continue to apply.
+
+  10. Do not claim that a test passed, a performance target was met, or a user study was
+      conducted unless your team has obtained the corresponding evidence.
+
+
+1 Purpose of the Assignment
+This is the second major design-stage deliverable for the project. Building on the project specification
+and analysis completed in Assignment 4, teams will develop a detailed technical design and plan
+how the application will be implemented, tested, evaluated, and refined, using AI as an assistant
+throughout the process.
+
+                                                    1
+CS-3810: Design Practices in Computer Science                                           Assignment 5
+
+
+   The document should establish:
+• how the high-level architecture and data representations of Assignment 4 will be refined into
+  component-level interfaces and detailed schemas;
+• how the project-specific mechanisms analysed conceptually in Assignment 4 will be designed in
+  implementable detail;
+• which technologies, libraries, and frameworks will be used;
+• how correctness will be tested, including how AI-generated test ideas will be checked;
+• how computational efficiency and responsiveness will be evaluated;
+• how the user interface will be designed and its usability reviewed, with AI support;
+• what technical risks, assumptions, and limitations are anticipated;
+• how development, integration, testing, and debugging will be organised, and how AI-assisted
+  development tasks will be divided, integrated, and reviewed;
+• what the team expects to demonstrate and deliver;
+• how AI assistance was used and how its outputs were evaluated.
+
+   Guiding Principle: AI Assists; the Team Verifies
+
+   Use AI to generate alternatives, suggest test cases, critique designs, explain errors, and review
+   implementation plans. The team remains responsible for deciding what is appropriate and
+   verifying outputs through course concepts, code execution, documentation, experiments, or
+   inspection. An AI-generated answer is a proposal, not proof of correctness.
+
+
+2 Project Identification
+Provide the following information.
+    Team Name
+    Team Members
+    Roll Numbers
+    Assigned Project
+    Assignment 4 Submission
+    Reference
+    Project Repository Link
+    AI Tools Used
+
+
+3 Technical Challenges and Changes Since Assignment 4
+Do not restate the problem statement, intended users, or objectives from Assignment 4. Identify the
+main technical challenges that the detailed design must address and explain how the proposed design
+addresses them.
+   Include:
+• three to five major technical challenges;
+• the key requirements from Assignment 4, cited by ID, that drive the design;
+• any changes in scope or assumptions since Assignment 4, with justification, including any new
+  assumptions introduced at this stage.
+
+
+
+                                                  2
+CS-3810: Design Practices in Computer Science                                          Assignment 5
+
+
+4 Component-Level Architecture and Design
+Refine the high-level architecture proposed in Assignment 4 into a component-level design. AI may
+help generate candidate designs, identify dependencies, or review separation of concerns. The final
+design must be selected and justified by the team. Do not restate the Assignment 4 architecture;
+describe only the added detail and any changes, with reasons.
+
+4.1 Component Diagram
+Include a component-level diagram (for example, a component, class, or package diagram) that
+refines the Assignment 4 architecture diagram, showing:
+• the internal components of each major module or layer;
+• dependencies and communication paths between components, including the data exchanged;
+• data stores and external services at the interface level.
+   Clearly indicate any change from the Assignment 4 architecture.
+
+4.2 Module Responsibilities and Interfaces
+Describe at least five major modules, or all major modules if the application is smaller, including
+the modules named in the project-specific questions in Section 6. For each module, specify its public
+interface (operations or endpoints), inputs, outputs, and dependencies. Responsibilities already given
+in Assignment 4 need not be restated; describe a module’s responsibility only where it has changed.
+
+   Module              Public Interface (Oper- Input / Output                   Dependencies /
+                       ations / Endpoints)                                      Called By
+   Module 1
+   Module 2
+   Module 3
+   Module 4
+   Module 5
+
+
+4.3 Design Principle and Testability
+Explain how the interface and dependency structure applies the following principle, so that core logic
+can be tested, maintained, and extended independently (see Section 7).
+
+   Design Principle
+
+   Algorithms and core data-structure logic should remain as independent as reasonably possible
+   from the presentation layer. This improves testability, maintainability, and reuse. AI-generated
+   designs must be checked for unnecessary complexity, circular dependencies, missing responsi-
+   bilities, and inappropriate coupling.
+
+
+5 Technology Stack and Implementation Choices
+Specify the complete implementation stack. Technology alternatives already compared in Assignment
+4 need not be compared again; confirm or revise those choices here and state any change. AI may be
+used to explain trade-offs, but recommendations must be checked against project constraints and
+official documentation.
+
+
+
+                                                  3
+CS-3810: Design Practices in Computer Science                                            Assignment 5
+
+
+
+  Component         Technology         Requirement         Reason for Selec- Validation         and
+                    (Version)          Supported           tion              Concerns
+  Application /
+  UI
+  Core      imple-
+  mentation
+  Libraries      /
+  frameworks
+  Data storage, if
+  applicable
+  AI / external
+  services, if ap-
+  plicable
+  Testing tools
+  Version control Git / GitHub
+  Build / pack-
+  age tools
+  Deployment en-
+  vironment
+
+
+    In the Validation and Concerns column, state how the availability and relevant capabilities of each
+major technology or library were verified, and identify any relevant dependency, licence, compatibility,
+or deployment concern.
+    Follow the implementation constraints specified in the project material and course instructions.
+Do not select a technology only because an AI tool recommends it.
+
+
+6 Project-Specific Technical Design
+Complete only the subsection corresponding to your assigned project. These questions
+supplement the common design requirements above; they do not replace them. They extend the
+project-specific analysis of Assignment 4 into implementable detail: do not restate conceptual
+decisions already made there, but refer to them and describe only the detailed design needed for
+implementation. Your answers should be consistent with the requirements and scope established in
+Assignment 4.
+
+6.1 Project 1: Ashoka’s Lost and Found System with Map
+Address the following technical-design questions:
+1. Extend the Assignment 4 data model into a concrete schema for users, item reports (lost and
+   found), item categories, photographs, campus locations and landmarks, recorded sequences of
+   visited locations, potential matches, and recovery records. Specify field names and types, primary
+   and foreign keys, constraints, and the mechanism that preserves the order of a visited-location
+   sequence.
+
+2. Design the map component and its supporting spatial query: how the reports within the current
+   map view and active filters are retrieved (coordinate storage, spatial index or bounding-box query),
+   how results are delivered to the front end, and how markers and a user’s recorded sequence of
+   locations are rendered from that data.
+
+
+
+
+                                                    4
+CS-3810: Design Practices in Computer Science                                             Assignment 5
+
+
+3. Specify how matching is integrated into the system: when it is triggered (for example, on report
+   creation or as a background job), how candidate pairs and their similarity scores are stored,
+   and how results are passed to the review interface. The matching method itself is as selected in
+   Assignment 4.
+
+4. Specify the state model for reports and potential matches as it will be implemented: the states, the
+   permitted transitions and the conditions guarding them (including the transition from a suggested
+   match to a confirmed recovery), and how report history is persisted.
+
+5. Design the flagging and messaging mechanism: the entities involved, the delivery path, and where
+   the visibility and privacy rules decided in Assignment 4 are enforced.
+
+6. Specify the upload and retrieval flow for photographs: validation, the object-key scheme, the
+   metadata held in the relational database, and how retrieval is authorised. The division of
+   responsibility between the relational database and cloud object storage is as in Assignment 4.
+    Include a worked example with one lost-item report, one found-item report, and a sequence of
+locations visited by the person who lost the item. Using the matching method selected in Assignment
+4, show how the system identifies and presents a potential match.
+
+6.2 Project 2: Ashoka’s Mini Photo and Audio Sharing Platform
+Address the following technical-design questions:
+1. Extend the Assignment 4 data model into a concrete schema for users, profiles, posts, photographs,
+   audio tracks, followers, interactions, location tags, and visibility permissions. Specify field names
+   and types, keys, constraints, the ordering of media within a post, the link between each edited
+   version and its source, and the representation of visibility settings.
+
+2. Design the media-processing components for image editing (cropping, rotation, resizing, and
+   filters), audio editing (trimming and volume adjustment), and slideshow or reel assembly: the
+   format of an edit description (operation and parameters), whether processing occurs on the client
+   or the server and synchronously or as a background job, the library or tool used, and how each
+   output is registered as a version of its source.
+
+3. Specify the lifecycle of an upload and its processing job as it will be implemented: the states,
+   transitions, retry rules, and the clean-up of partial or failed uploads. Handling strategies discussed
+   in Assignment 4 should be referred to, not repeated.
+
+4. Design the retrieval queries for profile pages and follower-based feeds: query structure, indexes,
+   ordering, and pagination.
+
+5. Specify how permissions will be enforced: the module that evaluates them, the inputs and outputs
+   of the permission-evaluation function, where it is called when posts and media are requested, and
+   how direct access to stored files is prevented (for example, short-lived signed URLs). The visibility
+   policy itself is as defined in Assignment 4.
+  Include a worked example of a post containing multiple images and audio tracks. Show how its
+media assets, editing operations, ordering, and visibility permissions will be represented.
+
+6.3 Project 3: Ashoka’s Algorithm Visualization and Challenge Platform
+Address the following technical-design questions:
+1. Extend the Assignment 4 data model into a concrete schema for users, challenges, problem
+   descriptions, input configurations, test cases, algorithm implementations, attempts, scores, and
+   uploaded resources. Specify field names and types, keys, constraints, and how a challenge’s
+   parameters, constraints, expected objective, and paradigm are stored.
+
+
+
+                                                    5
+CS-3810: Design Practices in Computer Science                                              Assignment 5
+
+
+2. For the representative problems and predefined algorithms selected in Assignment 4, specify the
+   input/output contract of each and the intermediate states each exposes.
+
+3. Design a common execution interface through which algorithms from all four paradigms expose
+   their steps to the visualisation component: the step or event format, and the payload for each
+   paradigm (Dynamic Programming table updates, Divide and Conquer recursion-tree nodes, Greedy
+   decisions, and Branch and Bound nodes).
+
+4. For Branch and Bound, specify the node-selection strategy and the record kept for each decision
+   to explore, retain, or prune a node. Bound computation is as described in Assignment 4.
+
+5. Design the execution-history mechanism for step-forward, step-backward, pause, resume, restart,
+   and playback-speed controls. Discuss whether states will be stored as snapshots, events, or a
+   combination, and how state updates will be communicated to the visualisation layer, which must
+   remain separate from algorithm execution.
+
+6. Specify how the comparison measures (operation counts, explored states, memory use, and
+   execution time) will be instrumented in the execution engine and stored with each attempt. The
+   measures and the distinction between theoretical and measured values are as in Assignment 4.
+
+7. Design the leaderboard update and query mechanism: when rankings are recomputed, how ties are
+   ordered, and the indexes that support ranking queries. Scoring rules are as defined in Assignment
+   4.
+
+8. Specify the upload and retrieval flow for supporting notes, diagrams, and other uploaded resources:
+   validation, the object-key scheme, the metadata held in the relational database, and how retrieval
+   is authorised. The division of responsibility between the relational database and cloud object
+   storage is as in Assignment 4.
+    Include a worked execution example for at least one problem. Show a sequence of intermediate
+states and explain how each state is generated by the selected algorithm.
+
+6.4 Project 4: Ashoka’s Library Management and Book Discovery System
+Address the following technical-design questions:
+1. Extend the Assignment 4 data model into a concrete schema for users, books, authors, editions,
+   subjects, catalogue records, borrowing records, holds, reading lists, list contributions, and wishlists.
+   Specify field names and types, keys, constraints, and which reading-profile information is stored
+   and which is derived from other tables.
+
+2. Specify the index definitions and the principal catalogue queries for title, author, subject, publica-
+   tion year, and availability, including filters, ordering, and pagination.
+
+3. Specify the transactions and concurrency control for borrowing, returning, and hold fulfilment:
+   for example, two users requesting the last available copy, a return that triggers hold assignment
+   and notification, and the expiry of an unclaimed hold. State whether overdue status is stored or
+   derived.
+
+4. Specify how permissions on reading lists will be evaluated: the inputs and output of the permission-
+   evaluation function, the roles used for owners, contributors, and readers, and how discovery queries
+   apply visibility settings. The visibility policy itself is as defined in Assignment 4.
+
+5. Specify how recommendation results and analytics aggregates (popular books, frequently curated
+   titles, and reading trends) will be computed and stored: the input data, on-demand or scheduled
+   batch computation, and storage in tables or materialised views. The recommendation method
+   and its limitations are as in Assignment 4.
+
+
+
+
+                                                    6
+CS-3810: Design Practices in Computer Science                                             Assignment 5
+
+
+6. Specify the upload and retrieval flow for book cover images and other uploaded resources: validation,
+   the object-key scheme, the metadata held in the relational database, and how retrieval is authorised.
+   The division of responsibility between the relational database and cloud object storage is as in
+   Assignment 4.
+   Include a worked example involving a book that is currently unavailable and has multiple users
+waiting for it. Show how the hold queue changes when the book is returned and how the next user is
+determined.
+
+
+7 AI-Assisted Correctness and Testing Plan
+Describe how you will establish that the implementation behaves as intended, extending the planned
+verification in the Assignment 4 traceability table. Use AI to propose tests, edge cases, invalid inputs,
+and integration scenarios. Review each suggestion against the project specification and your actual
+implementation.
+    Include:
+• unit and integration testing;
+• boundary and invalid-input testing;
+• algorithm-specific and data-structure-specific tests;
+• UI interaction and error-handling tests;
+• regression testing after a defect is fixed.
+    Provide at least eight representative test cases, including at least two boundary or invalid-
+input cases. At least three cases should originate from AI-assisted brainstorming and be reviewed by
+the team. Each test case must cite the Assignment 4 requirement or error-condition ID(s) that it
+verifies.
+
+  Test     Req. / Input         /    Sce- Expected             AI Contribu- Validation / Ac-
+           ER ID nario                    Output               tion         tual Result
+  T1
+  T2
+  T3
+  T4
+  T5
+  T6
+  T7
+  T8
+
+
+   Explain how you checked that AI-proposed tests are meaningful. State whether each test has
+merely been designed, implemented, or actually executed.
+
+7.1 AI-Assisted Test Design
+For a core feature, summarise the AI-generated test suggestions (the representative prompt belongs
+in the AI Usage and Validation Log), identify any missing or unsuitable tests, and explain which
+tests were retained, modified, or rejected.
+    Where appropriate, ask AI to review whether the test suite covers normal behaviour, edge cases,
+failure cases, and relevant requirements. Check this assessment rather than treating it as a formal
+coverage guarantee.
+
+
+
+                                                   7
+CS-3810: Design Practices in Computer Science                                            Assignment 5
+
+
+8 AI-Assisted Performance Evaluation
+Plan how the performance of the implementation will be evaluated, building on the complexity
+analysis and the measurable performance targets of Assignment 4 without repeating them. Use
+AI to help identify potentially expensive operations, likely bottlenecks, and possible optimisations.
+Validate suggestions using algorithmic reasoning and, where feasible, small experiments.
+    Discuss:
+• expected and maximum input sizes, with assumptions stated;
+• operations likely to dominate runtime or memory use in practice;
+• possible bottlenecks in the UI or system interfaces;
+• how the UI will remain responsive;
+• how performance will be measured against the Assignment 4 targets (method, environment, and
+  tools);
+• possible optimisations and their trade-offs.
+    Include at least one optimisation suggested or critiqued with AI. Explain its expected benefit,
+cost, and how you would measure whether it helps.
+
+ Operation                Expected     Work- Potential            Bottle- AI Suggestion and
+                          load (Input Size)  neck                         Team Assessment
+ Operation 1
+ Operation 2
+ Operation 3
+
+   If measurements are available, report the input size, test environment, measurement method, and
+observed result. Clearly distinguish theoretical estimates from measured performance.
+
+
+9 AI-Assisted User Interface and UX Plan
+Develop a preliminary UI/UX plan. AI may be used to brainstorm screen layouts, user workflows,
+microcopy, error messages, and accessibility improvements. The team must check that the proposed
+design fits the intended users and project requirements.
+    Include:
+• major screens or views and their purpose;
+• key controls and the navigation between screens for the Assignment 4 workflows and use cases;
+• screen-level presentation of success feedback and of the error feedback specified in Assignment 4;
+• empty, loading, and failure states, where applicable;
+• how the usability and accessibility targets set in Assignment 4 will be met, including responsiveness;
+• wireframes, mock-ups, or screenshots (at least one wireframe or mock-up is required).
+
+9.1 User Journey Review
+Choose one important user task (for example, an Assignment 4 use case) and describe the steps from
+initial input to successful completion. Ask AI to review the journey, and the proposed layouts, for
+confusion, unnecessary steps, unclear feedback, and likely user errors. Record the team’s response
+(accepted, modified, or rejected, with reasons) to at least two observations.
+    If no user study has been conducted, describe this as a design review and propose how the
+interface could be evaluated later.
+
+                                                   8
+CS-3810: Design Practices in Computer Science                                         Assignment 5
+
+
+10 AI-Assisted Risk, Assumption, and Limitation Analysis
+Identify at least:
+• three technical risks;
+• three anticipated limitations.
+   Use AI to help brainstorm failure scenarios and mitigation options. Check suggestions against
+the project’s scope, dependencies, and constraints.
+
+ Risk                      Impact                Mitigation                    AI Suggestion /
+                                                                               Team Review
+ R1
+ R2
+ R3
+
+   For each limitation and each new assumption listed in Section 3, state how it could affect the
+design or evaluation. Carry forward the risks of relying on AI-generated material identified in
+Assignment 4, and state the concrete mitigation, for example the review and testing gates in the
+development plan.
+
+
+11 AI-Assisted Development, Integration, and Debugging Plan
+Prepare a development plan showing how the team will build, integrate, test, and review the
+project. AI may support task decomposition, issue descriptions, code explanations, debugging, and
+documentation.
+
+ Phase        Work                        Responsible           Expected Outcome        AI Support /
+                                          Member(s)                                     Review
+ 1            Review requirements and
+              design
+ 2            Implement core data
+              structures / system layer
+ 3            Implement algorithms
+              and core functionality
+ 4            Develop and integrate
+              UI/UX
+ 5            Test, debug, and fix de-
+              fects
+ 6            Final refinement and doc-
+              umentation
+
+    Describe how Git/GitHub will support collaborative work through branches, meaningful commits,
+issues, code review, and integration. Explain how AI-assisted code will be reviewed and tested before
+merging. Do not commit secrets or credentials to the repository.
+
+11.1 Debugging and Iterative Refinement
+Describe how the team will use AI when a test fails or unexpected behaviour occurs.
+   Include:
+1. how the failure will be reproduced and documented;
+
+                                                 9
+CS-3810: Design Practices in Computer Science                                          Assignment 5
+
+
+2. how AI-generated explanations or fixes will be checked;
+
+3. how the team will avoid fixes that hide symptoms or introduce new defects.
+   Provide one anticipated debugging scenario relevant to your project. If no actual defect has yet
+been encountered, label it as a planned scenario rather than an observed bug.
+
+
+12 Expected Deliverables
+Describe the final project deliverables planned for your assigned project. At minimum, account for:
+• complete and well-structured source code;
+• system and design documentation;
+• descriptions of data representations and algorithms;
+• complexity analysis;
+• representative test cases and test results, when executed;
+• demonstration of the major required features;
+• representative sample inputs;
+• associated design assignments;
+• a concise record of significant AI-assisted decisions and their validation.
+
+
+13 AI-Assisted Design and Development Review
+Ask an AI tool to critique the proposed technical design, testing strategy, UX, performance consider-
+ations, and development plan. Provide the relevant project context and ask it to identify weaknesses,
+missing cases, complexity concerns, unrealistic assumptions, and possible failure points.
+    Summarise at least three useful observations and the team’s response to each in the table
+below. Record in the Status column whether each suggestion was accepted, modified, or rejected,
+and give the reason, any change made to the design or plan, and the evidence used to validate the
+final decision under Action / Evidence.
+
+  AI Observation             Team Assessment            Action / Evidence            Status
+  Observation 1
+  Observation 2
+  Observation 3
+
+
+14 AI Usage and Validation Log
+Continue the AI Usage and Validation Log started in Assignment 4, in the same format. Record only
+the meaningful AI interactions used in this assignment, with enough information to make the process
+transparent and reproducible without copying long conversations. For each interaction, identify the
+AI tool or prompt, the suggestion received, how it was checked, and the team’s decision.
+
+ Task              AI Tool / Prompt       Suggestion         Re- Validation      /     Evi- Decision
+                   Summary                ceived                 dence
+ Component-
+ level design
+
+
+                                                 10
+CS-3810: Design Practices in Computer Science                                                Assignment 5
+
+
+ Project-
+ specific design
+ Technology se-
+ lection
+ Test design
+ Performance
+ review
+ UX review
+ Risk analysis
+ Development
+ planning       /
+ debugging
+ Design review
+
+   Possible validation methods include reasoning from course concepts, hand-worked examples,
+executing tests, inspecting code, consulting official documentation, conducting small experiments, or
+comparing against project requirements. State what was actually done.
+
+
+15 Evaluation Criteria and Mark Distribution
+The same marking criteria will be applied to all project groups.
+
+   No.        Assessment Component                                                      Marks
+   1          Technical challenges, key requirements, and consistency with As-          5
+              signment 4
+   2          Component-level architecture, module interfaces, and design princi-       14
+              ple
+   3          Technology stack and implementation choices                               7
+   4          Project-specific technical design and worked example                      22
+   5          Correctness and testing plan                                              12
+   6          Performance evaluation plan                                               7
+   7          User interface and UX plan                                                8
+   8          Risk, assumption, and limitation analysis                                 5
+   9          Development, integration, debugging, and refinement plan                  7
+   10         AI-assisted design review, validation log, and responsible AI use         6
+   11         Expected deliverables, clarity, organisation, and presentation            7
+              Total                                                                     100
+
+    The project-specific section will be assessed for technical relevance, depth of reasoning, consistency
+with the common design and with Assignment 4, and quality of justification, not for the number
+of technologies or algorithms listed. Material repeated from Assignment 4 will not earn additional
+marks.
+
+
+16 Submission Checklist
+Before submitting, verify that:
+
+
+
+                                                   11
+CS-3810: Design Practices in Computer Science                                          Assignment 5
+
+
+
+   □ Project title, team name, member names, roll numbers, and the Assignment 4 reference are
+     included.
+   □ Technical challenges, key requirement IDs, and changes in scope or assumptions are
+     documented, without restating Assignment 4.
+   □ A component-level diagram refining the Assignment 4 architecture, and module-interface
+     descriptions, are included.
+   □ The complete technology stack is documented and justified, with changes from Assignment
+     4 stated.
+   □ Only the relevant project-specific technical-design subsection is completed, extending rather
+     than repeating the Assignment 4 analysis.
+   □ The required project-specific worked example is included.
+   □ At least eight representative test cases are included, covering boundary and invalid-input
+     scenarios, each linked to Assignment 4 requirement or error-condition IDs.
+   □ AI-assisted test suggestions and their validation are documented.
+   □ A performance evaluation plan relating to the Assignment 4 targets is included.
+   □ A UI/UX plan, wireframe or mock-up, and user journey review are included.
+   □ Risks, limitations, new assumptions, and mitigation strategies are documented.
+   □ Development responsibilities, integration practices, and the debugging plan are included.
+   □ Expected project deliverables are identified.
+   □ At least three AI design-review observations and team responses are included.
+   □ The AI usage and validation log continues the Assignment 4 log and is complete.
+   □ Claims about tests, measurements, and user studies are supported by actual evidence.
+   □ The team can explain and defend the submitted design and development decisions.
+   □ The document is compiled successfully using LATEX.
+   □ The PDF follows the required naming convention and is submitted to Google Classroom.
+
+
+
+
+                                                 12
+

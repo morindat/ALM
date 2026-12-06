@@ -1,0 +1,282 @@
+% ============================================================
+%  a4_s7.tex -- section 7: Data Structures, Algorithms, Complexity
+% ============================================================
+
+\section{Data Structures, Algorithms, and Computational Analysis}
+
+\subsection{Data Representation}
+Every entity is a PostgreSQL table with a surrogate \code{bigint} key; natural
+keys (email, ISBN-13, barcode) carry unique constraints. States are enum types, so
+an invalid state cannot be stored. The schema is in third normal form and is shown
+in \figref{fig:erdcat}, covering the catalogue hierarchy; the people,
+circulation and curation tables are described in the text below and in
+\tabref{tab:ds}.
+
+\begin{figure}[htbp]
+\centering
+\resizebox{0.92\linewidth}{!}{\input{figures/erd_catalogue}}
+\caption{Catalogue view: work $\rightarrow$ edition $\rightarrow$ physical copy,
+with many-to-many authorship and subject classification.}
+\label{fig:erdcat}
+\end{figure}
+
+
+
+\textbf{The three levels.} \code{books} is the intellectual work --- what readers
+search for and lists reference. \code{editions} is the published form, carrying
+ISBN, publisher and pagination, which is what a citation names. And
+\code{catalogue\_entries} is one physical object with a barcode, call number and
+status, which is the only level at which ``which one is in my hand'' is meaningful
+--- and therefore the only level a loan can reference. Holds attach to the book;
+loans attach to the copy.
+
+\textbf{Everything else.} \code{authors} and \code{subjects} are normalised
+vocabularies, the latter a tree via \code{parent\_id}; \code{book\_authors} carries
+an explicit \code{author\_order} because citation order matters. \code{users} is
+one table with a \code{role} column, since a person holds exactly one role and all
+roles share identity, session and profile behaviour; role-specific policy is data
+in \code{loan\_policies}, not subclasses. \code{loans} stores \code{issued\_at},
+\code{due\_at}, \code{returned\_at} and \code{renewals} --- open loans are those
+with a null return, which makes ``current loans'' a partial-index query rather
+than a status flag that can disagree with the timestamps. \code{holds} stores
+\code{queue\_seq}, status and expiry. Reading lists carry owner, type and
+visibility; contribution is represented twice on purpose --- \emph{content} by
+\code{list\_items.added\_by}, \emph{authority} by \code{list\_collaborators} ---
+because ``who wrote this entry'' and ``who may change this list'' are different
+questions.
+
+\textbf{In memory versus persisted.} A search result row is a projection (id,
+title, authors, year, availability, cover key), not a full aggregate. Writes work
+with full aggregates inside a transaction, which is where invariants must hold.
+Values that are expensive to compute but read constantly --- availability counters,
+daily rollups --- are persisted and reconciled, not recomputed per request.
+
+\textbf{Why not a flat table.} A single \code{books(title, author, copies)} table
+cannot express that three copies of the second edition exist while the first is out
+of print, and cannot hold a queue that survives cancellation without renumbering.
+Normalising to three levels costs one join and buys correctness for holds,
+availability and duplicate detection.
+
+\subsection{Data Structures}
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabularx}{\linewidth}{@{}L{0.9cm} L{2.5cm} L{3.4cm} X@{}}
+\toprule
+\tabhead{ID} & \tabhead{Structure} & \tabhead{Stores / operations} &
+\tabhead{Justification, complexity, alternatives} \\
+\midrule
+DS1 & Composite B-tree \code{holds(book\_id, status, queue\_seq)} & the per-book
+queue; insert, prefix count, head lookup & Position and promotion become bounded
+index range scans, $O(\log|H|)$ for $|H|$ holds on that book. Alternative:
+in-memory sorted list --- lost on restart, unsafe under concurrent writers. \\
+DS2 & Partial unique index on \code{holds(user\_id, book\_id)} for live states &
+the one-live-hold invariant & Makes an invariant a constraint: a concurrent second
+insert fails at the database instead of passing a race-prone check. $O(\log|H|)$. \\
+DS3 & Inverted index (GIN over a weighted \code{tsvector}) & searchable title,
+authors, subjects & Sub-linear retrieval and ranking; cost is proportional to
+matching postings, not corpus size. Alternative: \code{LIKE '\%term\%'} ---
+sequential scan, no ranking, $O(N)$. \\
+DS4 & Trigram index (GIN, \code{pg\_trgm}) & typo-tolerant title matching & Catches
+misspellings full-text search misses, over a bounded candidate set. Alternative:
+edit distance over the catalogue, $O(N|s|^2)$ --- too slow per keystroke. \\
+DS5 & Adjacency list + recursive CTE (\code{subjects.parent\_id}) & subject
+hierarchy & Subtree queries are natural and the tree is edited rarely; depth $\le4$,
+so $O(\text{subtree})$. Alternative: materialised path --- faster reads, more work
+per move. \\
+DS6 & Sparse vector (subject $\rightarrow$ weight) & the recommendation profile &
+A member touches a few subjects, so cosine similarity is $O(d)$ in non-zeros.
+Alternative: dense embedding --- better quality, needs a model we do not have. \\
+\bottomrule
+\end{tabularx}
+\caption{Principal data structures. $|H|$ is the number of holds on one book, $N$
+the catalogue size.}
+\label{tab:ds}
+\end{table}
+
+\subsection{Algorithm Selection and Analysis}
+
+\subsubsection{A1 --- Hold queue placement and position (\emph{central})}
+\textbf{Problem and use.} Maintain a fair queue per title under concurrent
+insertion and answer ``where am I?'' in bounded time (FR-12 to FR-15).
+\textbf{Input/output.} Member and book identifiers in; a hold identifier and
+integer position, or a typed conflict, out. \textbf{Assumptions.} FIFO by arrival;
+at most one live hold per member per title; sequences never reused.
+
+\begin{algorithm}[H]
+\caption{Place a hold and compute its position}
+\begin{algorithmic}[1]
+\Require member $u$, book $b$
+\State begin transaction
+\State $row \gets$ \Call{SelectForUpdate}{availability, $b$}
+\If{$row = \varnothing$ or $row.archived$} \Return \textsc{conflict}(book) \EndIf
+\If{$row.available > 0$} \Return \textsc{conflict}(BOOK\_AVAILABLE) \EndIf
+\If{\Call{LiveHoldExists}{$u,b$}} \Return \textsc{conflict}(HOLD\_EXISTS) \EndIf
+\State $seq \gets$ \Call{NextSeq}{$b$} \Comment{monotone per book}
+\State \Call{Insert}{holds, $u$, $b$, $seq$, \textsc{queued}, $now$}
+\State $pos \gets$ \Call{CountQueued}{$b$, $\le seq$} \Comment{index range scan}
+\State commit;\quad \Call{Publish}{hold.placed}
+\State \Return $(holdId, pos)$
+\end{algorithmic}
+\end{algorithm}
+
+\textbf{Why this algorithm.} The queue is a total order on \code{queue\_seq} whose
+only operations are \emph{append} and \emph{count a prefix}. A monotone counter
+plus a composite index is therefore exactly sufficient --- no stored positions to
+maintain.
+
+\textbf{Correctness intuition.} Two invariants. \emph{(I1) Uniqueness}:
+\code{queue\_seq} is unique among live holds of a book, guaranteed by allocating it
+while holding the book's availability row lock. \emph{(I2) Monotonicity}: $seq$ only
+increases, so counting holds with $seq' \le seq$ yields exactly the members ahead
+plus one. Cancelled holds leave the set, so later positions improve --- the intended
+behaviour. Because sequences are never reused, a stale position can never point at
+a different member.
+
+\textbf{Complexity.} Sequence allocation is $O(1)$ amortised with a cached counter
+or $O(\log|H|)$ from the index; the duplicate check and prefix count are each
+$O(\log|H|)$; the insert is $O(\log|H|)$. Total $O(\log|H|)$ time, $O(1)$ extra
+space. Promotion selects the minimum live \code{queue\_seq}, which the composite
+index returns as the first entry of a range scan.
+
+\textbf{Alternatives rejected.} (a) An explicit \code{position} column shifted on
+cancel: $O(|H|)$ writes per cancellation and the shifts race with readers. (b) An
+in-memory priority queue: lost on restart, not shared between instances. (c)
+Ordering by timestamp: two holds in the same millisecond become ambiguous, so the
+order is not total.
+
+\subsubsection{A2 --- Catalogue search and ranking}
+\textbf{Problem.} Return relevant books for a query combined with facet filters in
+$\le 300$\,ms (FR-04, FR-05). \textbf{Steps.} Normalise the query into a
+\code{tsquery}; evaluate a GIN bitmap scan over the weighted \code{tsvector};
+intersect with B-tree bitmap scans for each active facet; rank survivors by
+$w_1\,\text{ts\_rank\_cd} + w_2\,\text{availability} + w_3\,\text{recency}$;
+paginate by keyset. If fewer than three rows survive, run a trigram similarity
+fallback on the title.
+
+\textbf{Why appropriate.} Bitmap intersection is what keeps a filtered search a
+single index-backed plan rather than a post-filter in application code.
+
+\textbf{Complexity.} With $|Q|$ terms and postings $P_t$, retrieval is
+$O(\sum_{t\in Q}|P_t|)$; facet intersections add $O(\sum_i|B_i|)$; ranking is
+$O(R\log R)$. Space is the inverted index. A very common term degenerates towards a
+scan, which is why the fallback is bounded and the result window capped.
+
+\subsubsection{A3 --- Hybrid recommendation with diversification}
+\textbf{Problem and use.} Up to $k$ relevant, varied books per member, each with a
+justification (FR-23).
+
+\textbf{Steps.} Build the profile $P$ from subjects and authors. If $|P|<3$, return subject-level trends (cold start). Otherwise generate candidates $C$ from subject neighbours, author affinity, co-borrow and trend, minus what the member has read; score each $b\in C$ as $s(b)=w_1\cos(P,\text{profile}(b))+w_2\log(1+\text{loans}_{90d}(b))$; keep the top $3k$; then select greedily for diversity, choosing $\arg\max_{b}[\lambda s(b)-(1-\lambda)\max_{r\in R}\text{sim}(b,r)]$ until $k$ items are chosen or the pool is empty.
+
+\textbf{Correctness intuition.} A heuristic ranker, not an optimiser, and we do not
+claim otherwise. What is checkable: every returned item has a defined score; the
+reason is derived from the dominant term rather than invented; the cold-start
+branch is total, so the surface is never empty.
+
+\textbf{Complexity.} Candidate generation is $O(|P|\cdot\bar{p})$; scoring is
+$O(|C|d)$; MMR is $O(k^2|C|)$ naively, bounded to $O(k^3)$ by truncating to the
+top $3k$ first, with $k=10$. Space $O(|C|)$.
+
+\textbf{Alternatives.} Content-based only ignores collective behaviour and
+recommends near-duplicates of what the reader just finished. Collaborative only
+fails on a new catalogue and a new member, and offers no explanation. The hybrid
+degrades gracefully in both directions.
+
+\subsubsection{A4 --- Duplicate detection on catalogue import}
+\textbf{Problem and use.} Decide whether an incoming record duplicates one held
+(FR-07, FR-08), chiefly when seeding from Open Library.
+
+\textbf{Steps.} Normalise identifiers (strip separators, map ISBN-10 to ISBN-13).
+An exact ISBN-13 match is a duplicate. Otherwise build a blocking key from
+(normalised title prefix, first author surname) to restrict candidates, compute
+trigram similarity on title and surname, and above a threshold flag a
+\emph{probable} duplicate for librarian confirmation --- never an automatic merge.
+\textbf{Why appropriate.} Blocking is what makes comparison affordable; without it
+the algorithm is quadratic.
+
+\textbf{Complexity.} With $B$ blocks of average size $\bar{b}$, comparisons are
+$O(\sum_i \bar{b}_i^2)$, each linear in string length; unblocked, $O(N^2)$. The
+threshold is conservative because a false positive merges two distinct books ---
+worse than a false negative, which leaves work for a librarian.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabularx}{\linewidth}{@{}L{2.4cm} L{3.6cm} L{3.4cm} L{1.3cm} X@{}}
+\toprule
+\tabhead{Algorithm} & \tabhead{Purpose} & \tabhead{Time} & \tabhead{Space} &
+\tabhead{Justification} \\
+\midrule
+A1 Queue placement & fair FIFO queue with position & $O(\log|H|)$ & $O(1)$ &
+total order from a monotone counter; no renumbering \\
+A2 Search \& rank & relevant catalogue results &
+$O(\sum_t|P_t| + R\log R)$ & $O(\sum_t|P_t|)$ & one index-backed plan for text
+and facets \\
+A3 Recommendation & personalised, varied suggestions & $O(|C|d + k^2|C|)$ &
+$O(|C|)$ & graceful cold start; every item explainable \\
+A4 Duplicate detection & prevent duplicate records &
+$O(N^2)$ naive, $O(\sum\bar{b}_i^2)$ blocked & $O(B)$ & blocking makes the
+realistic case cheap \\
+\bottomrule
+\end{tabularx}
+\caption{Complexity summary. $P_t$ postings per term, $R$ returned rows, $C$
+candidates, $d$ non-zero profile dimensions, $k$ requested items.}
+\label{tab:alg}
+\end{table}
+
+\paragraph{Model-based versus deterministic capability.}
+The system contains no external AI service in the request path: every algorithm
+above is deterministic code written by the team and covered by tests. A future
+embedding-based recommender would sit behind \code{RecommendationStrategy}, be
+validated against this deterministic baseline on a fixed evaluation set, and fall
+back to A3 when unavailable. We state this explicitly because the assignment asks
+us to distinguish the two, and today there is nothing model-based to distinguish.
+
+\subsection{Computational Theory and Complexity}
+
+\subsubsection{C1 --- Indexing and search: B-tree versus inverted index}
+A B-tree maintains a total order and answers equality and range predicates in
+$O(\log n)$; an inverted index maps terms to postings and answers \emph{containment}
+predicates in time proportional to the matching postings rather than the corpus.
+The project uses both, for different access paths: B-trees for identity and
+ordering (\code{queue\_seq}, \code{isbn13}, \code{barcode}, \code{due\_at}),
+inverted indexes for text.
+
+The consequence is that index choice is a query-planning concern, not schema
+decoration. The composite index on \code{(book\_id, status, queue\_seq)} serves the
+queue only because the leading column is the equality predicate; reverse the order
+and the plan degrades to a scan. We therefore verify with \code{EXPLAIN (ANALYZE)}
+that intended indexes are used, rather than assuming that adding one helps.
+Selectivity matters too: filtering on a subject covering 60\% of the catalogue is
+cheaper after retrieval than through the index.
+
+\emph{Limitations.} The index is not distributed; it must fit the primary and
+replica, and high write rates make GIN maintenance costly.
+
+\subsubsection{C2 --- Queues, ordering and amortised cost}
+A FIFO queue offers \emph{enqueue} and \emph{dequeue}; ours adds \emph{position},
+which is the operation that constrains the representation. Storing an explicit rank
+makes \emph{position} $O(1)$ but removing from the middle $O(n)$; storing only a
+monotone key makes both $O(\log n)$ and is our choice.
+
+Cancellation makes this concrete. Eager renumbering matches a naive mental model
+but costs $O(n)$ writes per cancellation on a constantly-read table. Lazy ranking
+leaves gaps and computes the reported position by a count. Observable behaviour is
+identical; write amplification is not.
+
+\emph{Limitations.} Position is a snapshot: others may cancel between reads, so a
+number can improve with no action by the reader. We display ``position 4 of 6'',
+honest about both.
+
+\subsubsection{C3 --- Concurrency, transactions and isolation}
+Two invariants are threatened by concurrent execution: at most one loan per copy,
+and at most one live hold per member per book. Both are handled by locking the row
+the invariant is \emph{about} (\code{SELECT ... FOR UPDATE} on the copy or the
+book's availability row) rather than by check-then-act, which is racy below
+serialisable isolation. The partial unique index adds a database-level guarantee,
+so a coding error surfaces as a constraint violation rather than silent
+duplication. Where possible we express invariants declaratively: an exclusion
+constraint on \code{loans(entry\_id, tstzrange)} prevents overlapping open loans
+with no application logic at all.
+
+\emph{Limitations.} Row locks serialise writers on a hot title --- acceptable,
+since the critical section is two statements. Analytics run on the replica so they
+never hold locks on the primary.

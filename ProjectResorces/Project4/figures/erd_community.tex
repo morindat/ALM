@@ -1,0 +1,65 @@
+% ============================================================
+%  erd_community.tex -- ER view (b): users, circulation, curation
+%  Star layout around the users entity: guarantees that no
+%  connector passes through an entity box.
+% ============================================================
+\begin{tikzpicture}[x=1cm, y=1cm]
+  \tikzset{
+    ent/.style={draw=umlgreen, line width=0.7pt, fill=umlgreenlt,
+        rectangle, rounded corners=1.5pt, align=left, font=\scriptsize,
+        inner sep=3pt, text width=3.05cm},
+    hub/.style={draw=umlblue, line width=0.9pt, fill=umllight,
+        rectangle, rounded corners=2pt, align=left, font=\scriptsize,
+        inner sep=4pt, text width=3.45cm}
+  }
+
+  % ---------------- hub ----------------
+  \node[hub] (users) at (0,0)
+    {\textbf{users}\\[1pt]{\tiny id (PK), email (UQ), full\_name,\\
+     role \{STUDENT|PROFESSOR|\\RESEARCHER|STAFF|LIBRARIAN\},\\
+     department, status, created\_at}};
+
+  % ---------------- spokes ----------------
+  \node[ent] (loans) at (6.20, 0.00)
+    {\textbf{loans}\\[1pt]{\tiny id (PK), entry\_id (FK),\\
+     user\_id (FK), issued\_by (FK),\\
+     issued\_at, due\_at,\\ returned\_at, renewals}};
+  \node[ent] (holds) at (3.86, 4.85)
+    {\textbf{holds}\\[1pt]{\tiny id (PK), book\_id (FK),\\
+     user\_id (FK), queue\_seq,\\
+     placed\_at, status,\\ notified\_at, expires\_at}};
+  \node[ent] (wish) at (-1.38, 6.04)
+    {\textbf{wishlist\_items}\\[1pt]{\tiny user\_id (FK),\\
+     book\_id (FK), added\_at}};
+  \node[ent] (ratings) at (-5.59, 2.68)
+    {\textbf{book\_ratings}\\[1pt]{\tiny user\_id (FK),\\
+     book\_id (FK), rating,\\ review, created\_at}};
+  \node[ent] (lists) at (-5.59, -2.68)
+    {\textbf{reading\_lists}\\[1pt]{\tiny id (PK), owner\_id (FK),\\
+     title, description,\\ list\_type, visibility}};
+  \node[ent] (collab) at (-1.38, -6.04)
+    {\textbf{list\_collaborators}\\[1pt]{\tiny list\_id (FK),\\
+     user\_id (FK), permission,\\ accepted\_at}};
+  \node[ent] (items) at (3.86, -4.85)
+    {\textbf{list\_items}\\[1pt]{\tiny id (PK), list\_id (FK),\\
+     book\_id (FK), position,\\ note, added\_by (FK)}};
+
+  % ---------------- spokes from the hub ----------------
+  \foreach \n in {loans,holds,wish,ratings,lists,collab,items}{%
+    \draw[umlgrey, line width=0.55pt] (users.center) -- (\n.center);}
+  % ---------------- curation edges between ring nodes ----------------
+  \draw[umlgreen!80, line width=0.55pt] (lists.center) -- (items.center);
+  \draw[umlgreen!80, line width=0.55pt] (lists.center) -- (collab.center);
+
+  % ---------------- multiplicities ----------------
+  \node[glabel] at (3.55, 0.22)  {1\,:\,0..*};
+  \node[glabel] at (2.25, 2.75)  {1\,:\,0..*};
+  \node[glabel] at (-0.75, 3.45) {1\,:\,0..*};
+  \node[glabel] at (-3.10, 1.50) {1\,:\,0..*};
+  \node[glabel] at (-3.10,-1.50) {1\,:\,0..*};
+  \node[glabel] at (-0.75,-3.45) {1\,:\,0..*};
+  \node[glabel] at (2.25,-2.75)  {1\,:\,0..*};
+
+  \node[glabel] at (-3.75,-3.10) {1\,:\,0..*};
+  \node[glabel] at (-1.10,-4.90) {1\,:\,0..*};
+\end{tikzpicture}

@@ -1,0 +1,142 @@
+% ============================================================
+%  a4_s1_2.tex -- sections 1, 2 and 3
+% ============================================================
+
+\section{Purpose and Scope of This Specification}
+This document specifies the Ashoka Library Management and Book Discovery System:
+the problem it solves, its users, its observable behaviour, its architecture, and
+the data structures and algorithms that carry its core functionality. It is
+written so that another team could implement and test it.
+
+Only the project-specific subsection for our assigned project is completed
+(\S\ref{sec:proj4}, corresponding to Assignment~4 \S8.4); subsections 8.1--8.3
+concern Projects 1--3 and are omitted, as Instruction~2 requires. Requirements
+taken from the brief are marked \req; decisions we introduce where the brief is
+silent are marked \asm.
+
+% ------------------------------------------------------------
+\section{Project Identification}
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabularx}{\linewidth}{@{}L{3.2cm} X@{}}
+\toprule
+\tabhead{Field} & \tabhead{Value} \\
+\midrule
+Team name        & \teamname \\
+Team members     & \memberAname\ (\memberAroll);\quad \memberBname\ (\memberBroll) \\
+Roll numbers     & \memberAroll;\quad \memberBroll \\
+Assigned project & Project 4 --- Ashoka's Library Management and Book Discovery System \\
+Repository       & \repolink \\
+Course           & \coursecode\ --- \coursename, \department, \university \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+% ------------------------------------------------------------
+\section{Project Understanding and Problem Formulation}
+
+\subsection{The problem \req}
+The library holds a substantial collection, but the information \emph{around} it
+is fragmented. Three gaps define the project.
+
+\textbf{Reading lists have no representation.} A course list is a real artefact
+with an owner, an audience, a termly lifecycle and often several contributors.
+Today it is a PDF or a shared document: not searchable with the catalogue, unable
+to show whether its books are on the shelf, and not reusable next semester.
+
+\textbf{Demand is invisible.} When every copy is out, a reader learns nothing ---
+not how many others wait, not whether waiting is worthwhile. The librarian cannot
+see accumulated unmet demand, so acquisitions rest on anecdote.
+
+\textbf{Discovery is keyword-only.} A reader who finishes a book has no low-effort
+route to the next one, although the library already records the borrowing history
+that would support it.
+
+The system unites these: a searchable catalogue with honest availability, a queue
+for unavailable titles, shareable and collaborative lists, and recommendations
+derived from actual borrowing behaviour.
+
+\subsection{Why it matters; what conventional approaches get wrong \req}
+A traditional OPAC answers ``do you have this?'' well and ``what next?'' not at
+all: its model is built for inventory and treats availability as a flag rather than
+a count. Shared documents, where reading lists actually live, have no referential
+integrity to the catalogue --- a list can name a book the library does not hold and
+nothing notices --- and access is all-or-nothing. Social reading platforms solve
+discovery but are disconnected from holdings. Messaging groups make demand visible
+to individuals but never to the institution. The gap is therefore not ``a database
+of books'' but \emph{a system that keeps holdings, demand and social curation
+consistent with one another}.
+
+\subsection{Stakeholders and intended users \req}
+\textbf{Students} (the largest group) borrow for coursework and pleasure, need
+availability and queue position, and are the main producers and consumers of
+shared lists. \textbf{Professors} curate authoritative course lists that must be
+findable by a cohort and maintainable across terms. \textbf{Researchers} need long
+loans, reference material and project-level collections, often private.
+\textbf{Staff} borrow under staff rules. \textbf{Librarians} own the catalogue and
+circulation: they create and correct records, merge duplicates, issue and receive,
+and answer acquisition questions from data. \textbf{The institution} gains
+evidence for acquisitions and a reusable teaching asset.
+
+\subsection{Scope \asm}
+\textbf{In.} Three-level catalogue (work, edition, copy); search and faceted
+filtering; cover images in object storage; loans with due dates, renewals, returns
+and fines; hold queues with notification; reading lists with collaborators and
+four visibility levels; profiles and wishlists; recommendations; librarian
+analytics; role-based access for five roles; an audit trail for privileged
+actions.
+
+\textbf{Out.} Integration with the university's existing library system
+(explicitly not required \req); payments; full-text book content; inter-library
+loans; acquisitions budgeting; native mobile apps; real-time collaborative
+editing; ingesting the whole Open Library corpus.
+
+\subsection{Assumptions \asm}
+\begin{enumerate}[label=\textbf{A\arabic*.},leftmargin=2.2em]
+  \item \textbf{In-person, librarian-mediated borrowing.} The brief says the
+        system supports in-person borrowing and need not integrate with existing
+        infrastructure \req; issue and return are therefore librarian actions with
+        the member as beneficiary. Self-service kiosks are excluded.
+  \item \textbf{Institutional identity.} Members hold an Ashoka address;
+        registration is restricted to that domain or to an invitation, so roles
+        are administratively assigned rather than self-declared.
+  \item \textbf{Loan rules are configuration, not code.} Loan period, renewal
+        limit, hold expiry and fine rate are policy rows keyed by role, because
+        the brief does not state them.
+  \item \textbf{One copy, one barcode.} Copies are tracked individually, which is
+        necessary for ``this copy is held for you''.
+  \item \textbf{Covers are decorative.} A missing cover never blocks catalogue
+        work; a placeholder is rendered instead.
+  \item \textbf{Notification is email.} The brief requires notification when a
+        held book becomes available but names no channel; email is assumed, with
+        in-app notifications over the same event.
+\end{enumerate}
+
+\subsection{Problem statement}
+\begin{keybox}[Problem statement]
+Ashoka's library can tell a reader whether a book exists, but not who else is
+waiting for it, what to read after it, or where the syllabus that assigns it
+lives. Reading lists --- the main artefact through which teaching is organised ---
+sit outside the catalogue in documents with no link to holdings and no access
+control beyond ``shared or not''. Meanwhile the library records every loan and
+derives almost nothing from the record: unmet demand is invisible, so acquisitions
+are decided on impression, and borrowing history is never turned into a
+recommendation.
+
+This project builds one platform in which holdings, demand and curation are
+consistent. The catalogue distinguishes the work, its editions and each physical
+copy, so availability is counted rather than asserted. Holds queue against a title
+with a fair, stable position, and a returning copy promotes exactly one waiting
+reader. Reading lists become first-class objects with owners, contributors and
+graded visibility, covering course lists, reading groups and personal collections
+in one model. The activity these features generate is then used: demand feeds
+acquisition analytics, and borrowing history feeds recommendations offered as
+suggestions to browse, never as verdicts.
+\end{keybox}
+
+\subsection{Summary of objectives}
+O1 searchable, filterable catalogue; O2 exact availability derived from copy
+state; O3 fair FIFO hold queues with visible position and reliable promotion;
+O4 first-class lists with collaboration and enforced visibility; O5 a personal
+reading profile; O6 recommendations and analytics computed from real data;
+O7 server-side role-based access with an audit trail.

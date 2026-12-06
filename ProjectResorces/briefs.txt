@@ -1,0 +1,283 @@
+                          Project II Briefs
+             Design Practices in Computer Science
+
+
+                             AI-assisted Software Development
+
+These projects are intended to be developed using an AI-assisted Software Development
+Life Cycle (AI-SDLC). AI tools must support problem understanding, requirements analy-
+sis, system design, algorithm and data-structure selection, implementation, testing, debugging,
+documentation, and evaluation.
+AI should be treated as an assistant for exploring alternatives, generating and reviewing code,
+identifying edge cases, and critiquing design decisions, not as an authority. Teams remain
+responsible for correctness, quality, security, and maintainability. They must be able to explain
+the submitted system and verify important AI-generated suggestions.
+For significant AI interactions, document the tool used, the task or prompt, the suggestion
+received, how it was checked, and whether it was accepted, modified, or rejected. Validation
+may involve course concepts, hand-worked examples, official documentation, code inspection,
+test execution, or measured results. Do not claim that generated code, tests, or explanations
+are correct without evidence.
+The volume of AI-generated material is not an assessment criterion. Unsupported claims, un-
+verified generated code, and design choices the team cannot explain should not receive credit
+merely because an AI tool produced them. A proposed design is not an implementation, gen-
+erated test cases are not test results, and a plausible explanation is not proof of correctness.
+Grading will prioritise demonstrated understanding and working evidence over the appearance
+of sophistication.
+
+
+Common Project Requirements
+All four projects are intended to be developed as applications for the Ashoka University commu-
+nity. The specific user groups, workflows, and data may differ, but the following requirements
+apply to every project:
+
+• Login and User Management: The application must support user registration or login,
+  user profiles, and appropriate access controls. Features and permissions may differ based on
+  user roles.
+
+• Relational Database: Structured application data must be stored in a relational database
+  (RDBMS), such as PostgreSQL. Teams should design appropriate tables, relationships, con-
+  straints, and queries.
+
+• Cloud Storage and Media Delivery: Images, audio, and other uploaded media must be
+  stored using cloud object storage, such as Amazon S3, Azure Blob Storage, or Google Cloud
+  Storage. A CDN may be used for media delivery, if necessary, such as Amazon CloudFront.
+
+• Multi-user Interaction: Users must be able to interact with content or data contributed
+  by other users. The nature of this interaction will depend on the project.
+
+
+                                               1
+• Cloud Deployment: The application, database, and media storage must be deployed using
+  AWS, Azure, or GCP. Local-only deployments or applications that rely entirely on local
+  storage will not satisfy this requirement.
+
+• Ashoka Context: The application should be framed around the needs and activities of the
+  Ashoka University community. Teams may use publicly available or synthetic data where
+  actual university data is unavailable.
+
+Students are free to incorporate useful complementary and supplementary features as they deem
+fit. Such additions may count towards extra credit, provided the core project requirements are
+met.
+Top projects may be compiled and shared with the student body for wider use. Teams should
+therefore consider usability, data privacy, access control, and the implications of making their
+applications available to a larger university audience.
+
+
+1     Ashoka’s Lost and Found System with Map
+    Project Overview
+
+    The objective of this project is to design and develop a campus-wide Lost and Found
+    application for the Ashoka University community, allowing users to report, locate,
+    and recover misplaced belongings.
+    Logged-in users should be able to report an item as either lost or found. Each report should
+    include an uploaded image, a description of the item, the relevant date and time, and its
+    reported location. Users should be able to manage their own reports, including updating
+    their details or marking an item as recovered.
+    The application should include an interactive campus map on which reported items can
+    be pinned at their respective lost or found locations. Other users should be able to browse
+    these reports, inspect their details, and identify items that may belong to them.
+    A further feature will allow users who have lost an item to record a sequence of locations
+    they visited after last seeing it. The application should display this sequence as a path
+    on the map, helping users and others identify locations where the item may have been
+    misplaced. Users should be able to add, remove, or modify locations along their recorded
+    path.
+    The platform should support multi-user interaction. Users should be able to flag a
+    found item as a potential match for a lost report, communicate with the person who
+    submitted a report, and update the status of a possible recovery. The system may also
+    suggest potential matches between lost and found reports using information such as item
+    descriptions, categories, images, and reported locations. Users should be able to review
+    and confirm or reject these suggestions.
+    The application should maintain the association between reports, users, locations, and
+    interactions. The system should provide a shared interface for viewing lost and found
+    reports, exploring their locations, and coordinating the recovery of items across campus.
+
+    Possible Data Sources
+    Teams may use OpenStreetMap or another publicly available map service to represent the
+    Ashoka campus, with locations and campus landmarks added manually if needed. Reports,
+    user accounts, item descriptions, images, and location histories can be created as sample
+    data. Access to actual university lost-and-found records is not required.
+
+
+
+                                                 2
+    Important
+
+    The map should support both individual report locations and user-recorded paths. Teams
+    should distinguish between the reported location of an item and the sequence of locations
+    visited by its owner. Users should have control over which location information is shared
+    with others. Item images should be stored in cloud object storage, while reports, users,
+    locations, and interactions should be maintained in a relational database. Any suggested
+    matches should be presented as possibilities for users to verify, not as confirmed matches.
+
+
+
+2     Ashoka’s Mini Photo and Audio Sharing Platform
+    Project Overview
+
+    The objective of this project is to design and develop a campus-oriented photo and
+    audio sharing platform for the Ashoka University community, inspired by social
+    media applications such as Instagram, with basic media editing and composition tools and
+    granular control over who can view each post.
+    The application should support secure user registration and login, using OAuth or email,
+    username, and password authentication. Each user should have a profile containing infor-
+    mation such as their posts and followers. Users should be able to view other profiles and
+    interact with content shared by other members of the community.
+    Users should be able to create and publish posts containing photographs, attached audio,
+    captions, and campus location tags. They should also be able to edit or delete their posts
+    after publication. The platform should support browsing posts created by other users and
+    provide appropriate ways to discover and interact with content.
+    The platform should also provide basic media editing and composition capabilities. Users
+    should be able to crop, rotate, resize, and apply simple adjustments or filters to images, as
+    well as trim audio clips and adjust their volume. Multiple images and audio tracks may be
+    combined into a single post, allowing users to create image-based reels or slideshows with
+    configurable image durations and synchronised audio. The system should support different
+    combinations, including one image with multiple audio tracks or multiple images with a
+    single audio track.
+    A central feature of the application will be granular post visibility. Users should be
+    able to configure the audience for each post rather than choosing only between public
+    and private visibility. For example, a post could be shared with all users, followers, a
+    selected group, or specific individuals added by email. The application should enforce
+    these permissions when displaying posts and serving their associated media.
+    The application should use a relational database to manage users, profiles, posts, followers,
+    media metadata, visibility settings, sharing permissions, and location tags. Photographs
+    and audio files should be stored separately in cloud object storage, with appropriate access
+    controls and media delivery.
+    The platform should provide a shared space for users to publish, discover, and interact
+    with campus-related content while retaining control over who can view their posts.
+
+    Possible Data Sources
+    This project does not require an external dataset. Teams can create their own accounts and
+    sample posts using photographs, audio recordings, and location tags collected or created by
+    team members. Any third-party images or audio used should have appropriate permissions.
+    A map service or campus map may be used for location tagging.
+
+
+                                                 3
+    Important
+
+    Post visibility must be enforced at the application and data-access levels, not merely hidden
+    in the user interface. Teams should account for permissions when displaying posts and
+    accessing stored images or audio. The relational database should represent the many-to-
+    many relationships between users, followers, posts, and permitted viewers. Media files must
+    be stored in cloud object storage rather than directly in the relational database. Edited
+    media and combined posts should retain the relationship between the original assets, edited
+    versions, and the final published post.
+
+
+
+3     Ashoka’s Algorithm Visualization and Challenge Platform
+    Project Overview
+
+    The objective of this project is to develop an interactive platform where students
+    can explore, visualise, compare, create, and attempt algorithmic challenges
+    across four design paradigms. The platform should help students understand different
+    algorithm design paradigms through problem-solving, visualisation, and comparison.
+    The platform should support user registration and login, with each user having a profile
+    containing their challenge history, scores, achievements, and progress. Users should be
+    able to browse available challenges, attempt problems, and compare their performance
+    with others.
+    The platform will focus on four algorithm design paradigms:
+    • Greedy Algorithms
+    • Dynamic Programming
+    • Divide and Conquer
+    • Branch and Bound
+    A challenge is a self-contained algorithmic problem with a description, input data, con-
+    straints, and a clearly defined objective. For example, a challenge might ask students to
+    select events for an Ashoka campus festival to maximise expected attendance within a
+    limited number of available hours.
+    Users should be able to configure inputs, select from available algorithmic strategies, and
+    execute predefined implementations step by step. Visualisations should allow users to
+    inspect intermediate decisions and data structures, such as how Dynamic Programming
+    fills a table or how Branch and Bound explores and prunes a search tree. Users should be
+    able to compare the resulting solutions and computational costs of different strategies.
+    Users should also be able to create, edit, and publish their own challenges, including
+    problem descriptions, input configurations, and test cases. Other users should be able to
+    attempt published challenges, view supporting material, and compare their results. The
+    platform should include leaderboards and allow users to view other participants’ attempts
+    and approaches.
+    User profiles, challenges, attempts, submissions, scores, and rankings should be maintained
+    using a relational database. Users should be able to upload supporting notes, diagrams,
+    and other resources, stored using cloud object storage.
+    The goal is to create a shared learning environment where students can practise algorithmic
+    problem-solving and understand how different algorithmic strategies approach the same
+    problem.
+
+
+
+
+                                                 4
+    Possible Data Sources
+    External datasets are not essential. Teams can use standard algorithmic problems such
+    as knapsack, activity selection, matrix-chain multiplication, merge sort, and travelling-
+    salesperson instances. They may also create their own challenges using configurable pa-
+    rameters and test cases.
+
+    Important
+
+    Algorithm visualisations must reflect the actual execution of the selected algorithm, in-
+    cluding intermediate decisions and data structures, rather than simply displaying the final
+    result. Comparisons should distinguish solution quality from computational cost.
+    Challenge evaluation should use clearly defined correctness criteria, and leaderboard rank-
+    ings should follow transparent scoring rules. User-created challenges, attempts, and up-
+    loaded resources should be associated with their creators, with appropriate visibility and
+    access controls. Real-time multiplayer functionality and arbitrary user-submitted code
+    execution are not required.
+
+
+
+4     Ashoka’s Library Management and Book Discovery System
+    Project Overview
+
+    The objective of this project is to design and develop an online library management
+    and book discovery platform for the Ashoka University community.
+    The application should support students, professors, staff, researchers, and librarians
+    through user accounts and role-based access. Different roles should have appropriate per-
+    missions. For example, professors should be able to curate course-specific reading lists,
+    while librarians should be able to add, update, and remove books from the catalogue and
+    manage borrowing records.
+    The platform should provide a searchable book catalogue containing information such as
+    title, author, cover image, and availability. Users should be able to search and filter books
+    using multiple attributes, such as author, subject, and publication year. Users should also
+    be able to place holds on books that are currently unavailable, with a queue indicating their
+    position in the borrowing process. The system is intended to support in-person borrowing
+    and need not integrate with the university’s existing library infrastructure.
+    An important part of the application will be reading lists and social discovery. Users
+    should be able to create, title, and share curated reading lists. Other users should be
+    able to browse and discover public lists, while list creators should be able to control their
+    visibility. Multiple users may also contribute to shared reading lists. This could support
+    course readings, personal recommendations, thematic collections, or lists shared among
+    groups.
+    Each user should also have a personal reading profile containing their reading history,
+    wishlist, active holds, and relevant book activity. The platform should use its relational
+    data to generate statistics such as popular books, frequently curated titles, and reading
+    trends across the community. It may also recommend books based on a user’s reading
+    history, wishlist, interests, and activity on reading lists created by other members of the
+    community.
+    The system should provide a unified interface for managing books, borrowing requests,
+    reading lists, and user activity, with appropriate access permissions for each category of
+    user.
+
+
+
+                                                 5
+Possible Data Sources
+Teams may use publicly available book catalogue APIs or datasets, such as Open Library,
+to populate the initial catalogue. Book cover images may be retrieved from public sources
+where licensing permits. User accounts, borrowing records, holds, and reading lists can be
+generated as sample data. Access to Ashoka’s actual library catalogue or borrowing records
+is not required.
+
+Important
+
+The application must distinguish between book availability, active holds, and borrowing
+history. Queue positions should be maintained consistently when users place or cancel
+holds. Reading lists and other user-generated content should support appropriate visibility
+and access permissions. The database should represent the relationships between users,
+books, lists, and borrowing activity. Search, filtering, and recommendations should operate
+on the catalogue and user activity data rather than relying only on static results.
+
+
+
+
+                                            6
+

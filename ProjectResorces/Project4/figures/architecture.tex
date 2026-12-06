@@ -1,0 +1,94 @@
+% ============================================================
+%  architecture.tex -- layered architecture (component view)
+% ============================================================
+\begin{tikzpicture}[x=1cm, y=1cm]
+  \tikzset{
+    cmpn/.style={draw=umlblue, line width=0.5pt, fill=umllight, rectangle,
+        rounded corners=2pt, align=center, font=\tiny, inner sep=2pt},
+    mod/.style={draw=umlsteel, line width=0.5pt, fill=white, rectangle,
+        rounded corners=2pt, align=center, font=\tiny, inner sep=2pt},
+    infra/.style={draw=umlgreen, line width=0.6pt, fill=umlgreenlt, rectangle,
+        rounded corners=2pt, align=center, font=\tiny, inner sep=2pt},
+    band/.style={draw=umlblue!30, line width=0.6pt, fill=umlblue!3,
+        rounded corners=3pt}
+  }
+
+  % ================= clients =================
+  \node[cmpn, minimum width=4.3cm, minimum height=0.8cm] (c1) at (-5.0,9.2)
+        {\textbf{Member web app}\\ student · staff · professor · researcher};
+  \node[cmpn, minimum width=4.3cm, minimum height=0.8cm] (c2) at (0,9.2)
+        {\textbf{Librarian console}\\ catalogue, issue, return, reports};
+  \node[cmpn, minimum width=4.3cm, minimum height=0.8cm] (c3) at (5.0,9.2)
+        {\textbf{Public catalogue}\\ read-only, server-rendered};
+
+  % ================= edge =================
+  \node[cmpn, minimum width=4.3cm, minimum height=0.8cm] (e1) at (-5.0,7.6)
+        {\textbf{Route 53 + AWS WAF}\\ DNS, TLS, rate limiting};
+  \node[cmpn, minimum width=4.3cm, minimum height=0.8cm] (e2) at (0,7.6)
+        {\textbf{CloudFront CDN}\\ static assets, book covers};
+  \node[cmpn, minimum width=4.3cm, minimum height=0.8cm] (e3) at (5.0,7.6)
+        {\textbf{S3 origin}\\ covers, exported reports};
+
+  % ================= application layer =================
+  \node[band, minimum width=14.9cm, minimum height=2.0cm] at (0,5.6) {};
+  \node[font=\scriptsize\bfseries, text=umlblue] at (-6.0,6.35) {Application};
+  \node[mod, minimum width=4.4cm, minimum height=0.85cm] (a1) at (-4.8,5.25)
+        {\textbf{React Server Components}\\ pages, forms, tables};
+  \node[mod, minimum width=4.4cm, minimum height=0.85cm] (a2) at (0,5.25)
+        {\textbf{Route handlers / actions}\\ JSON API, validation};
+  \node[mod, minimum width=4.4cm, minimum height=0.85cm] (a3) at (4.8,5.25)
+        {\textbf{Middleware}\\ session, RBAC guard, rate limit};
+
+  % ================= domain modules =================
+  \node[band, minimum width=14.9cm, minimum height=3.1cm] at (0,2.55) {};
+  \node[font=\scriptsize\bfseries, text=umlblue] at (-6.0,3.85) {Domain modules};
+  \foreach \x/\n in {-6.2/Catalogue, -3.1/Circulation, 0/Holds \& queue,
+                     3.1/Reading lists, 6.2/Profiles}{%
+    \node[mod, minimum width=2.55cm, minimum height=0.72cm] at (\x,3.30) {\n};}
+  \foreach \x/\n in {-6.2/Discovery, -3.1/Analytics, 0/Media,
+                     3.1/Notifications, 6.2/Identity \& RBAC}{%
+    \node[mod, minimum width=2.55cm, minimum height=0.72cm] at (\x,2.20) {\n};}
+
+  % ================= data access =================
+  \node[cmpn, minimum width=4.4cm, minimum height=0.75cm] (d1) at (-4.8,0.55)
+        {\textbf{Repositories}\\ parameterised SQL, cursors};
+  \node[cmpn, minimum width=4.4cm, minimum height=0.75cm] (d2) at (0,0.55)
+        {\textbf{Unit of work}\\ transactions, row locks};
+  \node[cmpn, minimum width=4.4cm, minimum height=0.75cm] (d3) at (4.8,0.55)
+        {\textbf{Migrations}\\ schema, indexes};
+
+  % ================= infrastructure =================
+  \node[infra, minimum width=2.6cm, minimum height=0.9cm] (i3) at (-6.0,-1.75)
+        {\textbf{S3 media}\\ covers, exports};
+  \node[infra, minimum width=2.6cm, minimum height=0.9cm] (i1) at (-3.0,-1.75)
+        {\textbf{RDS PostgreSQL 16}\\ primary};
+  \node[infra, minimum width=2.6cm, minimum height=0.9cm] (i2) at (0,-1.75)
+        {\textbf{Read replica}\\ search, analytics};
+  \node[infra, minimum width=2.6cm, minimum height=0.9cm] (i4) at (3.0,-1.75)
+        {\textbf{SQS / EventBridge}\\ hold, overdue jobs};
+  \node[infra, minimum width=2.6cm, minimum height=0.9cm] (i5) at (6.0,-1.75)
+        {\textbf{SES}\\ email notices};
+
+  % ================= connectors =================
+  \draw[->, umlgrey, line width=0.5pt] (c1.south) -- (e1.north);
+  \draw[->, umlgrey, line width=0.5pt] (c2.south) -- (e2.north);
+  \draw[->, umlgrey, line width=0.5pt] (c3.south) -- (e3.north);
+  \draw[->, umlgrey, line width=0.5pt] (e1.south) -- (a1.north);
+  \draw[->, umlgrey, line width=0.5pt] (e2.south) -- (a2.north);
+  \draw[->, umlgrey, line width=0.5pt] (e3.south) -- (a3.north);
+
+  \draw[->, umlgrey, line width=0.5pt] (-4.8,4.82) -- (-4.8,4.10);
+  \draw[->, umlgrey, line width=0.5pt] (0,4.82) -- (0,4.10);
+  \draw[->, umlgrey, line width=0.5pt] (4.8,4.82) -- (4.8,4.10);
+
+  \draw[->, umlgrey, line width=0.5pt] (0,1.00) -- (0,0.93);
+  \draw[->, umlgrey, line width=0.5pt] (-4.8,1.84) -- (-4.8,0.93);
+  \draw[->, umlgrey, line width=0.5pt] (4.8,1.84) -- (4.8,0.93);
+
+  % data-access -> infrastructure "bus"
+  \foreach \x in {-4.8,0,4.8}{%
+    \draw[umlgrey, line width=0.5pt] (\x,0.175) -- (\x,-0.85);}
+  \draw[umlgrey, line width=0.5pt] (-6.0,-0.85) -- (6.0,-0.85);
+  \foreach \x in {-6.0,-3.0,0,3.0,6.0}{%
+    \draw[->, umlgrey, line width=0.5pt] (\x,-0.85) -- (\x,-1.30);}
+\end{tikzpicture}

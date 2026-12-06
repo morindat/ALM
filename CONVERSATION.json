@@ -1,0 +1,295 @@
+{
+  "format": "ashoka-library-conversation-handoff",
+  "version": 1,
+  "exported_at": "2026-12-05T13:30:20Z",
+  "project": {
+    "name": "Ashoka's Library Management and Book Discovery System",
+    "course": "CS-3810 Design Practices in Computer Science",
+    "team": "PY",
+    "source_workspace": "/home/lone_wolf/Projects/ALM",
+    "handoff_repo": "/home/lone_wolf/Code/project-4-PY",
+    "github_remote": "https://github.com/Ashoka-CS-3810-Design-Practices-in-CS/project-4-PY.git",
+    "stack": [
+      "Next.js 15.5.29 App Router",
+      "React 19",
+      "TypeScript strict",
+      "Tailwind CSS 3.4.19",
+      "PostgreSQL 16 via rootless Podman",
+      "Auth.js v5 beta (Google OAuth + demo credential provider)",
+      "direct pg SQL, no ORM"
+    ],
+    "status": "Working vertical slice with catalogue, circulation, holds, lists, recommendations, analytics, audit, dark mode and librarian tools"
+  },
+  "how_to_use_this_file": {
+    "audience": "The friend continuing this project",
+    "note": "Earlier conversation turns were compacted by the assistant runtime. This file preserves the agreed requirements, decisions and implementation state, and includes a reconstructed conversation transcript. It is not a byte-for-byte export of every earlier sentence.",
+    "start_here": [
+      "Read README.md first.",
+      "Read the runbook section below.",
+      "Use the demo accounts to exercise the app before changing schema or auth.",
+      "Do not commit .env.local or Google OAuth secrets."
+    ]
+  },
+  "secrets_policy": {
+    "secrets_included": false,
+    "note": "AUTH_SECRET, AUTH_GOOGLE_ID and AUTH_GOOGLE_SECRET are intentionally omitted. The copied repository contains .env.example, not the original .env.local.",
+    "required_local_values": [
+      "DATABASE_URL",
+      "AUTH_SECRET",
+      "AUTH_GOOGLE_ID",
+      "AUTH_GOOGLE_SECRET",
+      "AUTH_TRUST_HOST=true",
+      "DEMO_AUTH=true",
+      "ALLOWED_EMAIL_DOMAIN=ashoka.edu.in",
+      "NEXT_PUBLIC_SITE_URL=http://localhost:3000"
+    ]
+  },
+  "established_context": {
+    "product_intent": "A warm, academic library system where readers search a real catalogue, see exact copy availability, queue fairly for popular titles, build private/shared reading lists, and librarians run circulation and catalogue operations from a real console.",
+    "scope_decisions": [
+      "Build a full vertical slice, not a mock.",
+      "Support Google OAuth plus a development demo login.",
+      "Use PostgreSQL 16 in rootless Podman on port 5433.",
+      "Use a warm academic visual language: ink, paper, moss, clay and brass.",
+      "Use a public books API for seeding; Open Library was selected.",
+      "Do not infer student/staff roles from Ashoka email shape; roles live in users.role.",
+      "Accept any valid @ashoka.edu.in address in demo mode; new demo addresses become students.",
+      "Use papaa.morindat_ug2024@ashoka.edu.in as the seeded librarian identity."
+    ],
+    "catalogue_model": {
+      "books": "work-level record with title, subtitle, description, year, language, search vector and availability cache",
+      "editions": "edition-level record with ISBN, publisher, pages, cover URL and publication data",
+      "catalogue_entries": "physical copy with barcode, status, reserved_hold_id and loan history",
+      "relation": "books 1-* editions 1-* catalogue_entries; holds at work level; loans at copy level"
+    },
+    "circulation_invariants": [
+      "One open loan per copy enforced by EXCLUDE USING gist.",
+      "One live hold per member/book enforced by a partial unique index.",
+      "Monotone queue_seq per book; position is a prefix COUNT.",
+      "READY reservations last 72 hours and are cleared by an idempotent expiry sweep.",
+      "Availability counter is maintained by database triggers and reconciled after seed.",
+      "Write lock order is books -> catalogue_entries -> loans -> holds."
+    ],
+    "auth": {
+      "google": "Auth.js Google provider; signIn callback rejects addresses outside ALLOWED_EMAIL_DOMAIN",
+      "demo": "Credentials-style demo action accepts typed Ashoka emails when DEMO_AUTH=true",
+      "roles": "STUDENT, PROFESSOR, RESEARCHER, STAFF, LIBRARIAN; roles come from users.role",
+      "librarian_console": "/librarian; linked in the top navigation only for LIBRARIAN"
+    },
+    "ui": {
+      "theme": "Warm academic light theme plus a persistent class-based dark theme",
+      "theme_storage": "localStorage key ashoka-theme; first visit follows prefers-color-scheme",
+      "no_flash": "Inline boot script in the root layout applies the theme before paint",
+      "inverse_panels": "The .ink-panel class restores the light palette inside permanently dark editorial panels",
+      "responsive": "Mobile header search; wrapped librarian nav; scrollable or card-based data tables"
+    }
+  },
+  "conversation": [
+    {
+      "role": "user",
+      "verbatim": false,
+      "content": "Build the project from ProjectResorces/Project4: A4_PY.pdf/tex, A5_PY.pdf/tex, a4_s*.tex and Project4_Plan.tex. The product is Ashoka's Library Management and Book Discovery System for CS-3810, Team PY."
+    },
+    {
+      "role": "assistant",
+      "verbatim": false,
+      "content": "Scoped the build and asked about depth, auth, database and visual direction."
+    },
+    {
+      "role": "user",
+      "verbatim": false,
+      "content": "Build a full vertical slice. Use Google OAuth plus a dev demo login. Use PostgreSQL 16 through rootless Podman. Use a warm academic UI."
+    },
+    {
+      "role": "assistant",
+      "verbatim": false,
+      "content": "Built the schema, migrations, seed, Auth.js setup, catalogue, circulation, holds, lists, recommendations, analytics, audit, librarian console and starter UI."
+    },
+    {
+      "role": "user",
+      "verbatim": false,
+      "content": "I forgot to mention: use any public books API."
+    },
+    {
+      "role": "assistant",
+      "verbatim": false,
+      "content": "Imported a curated 109-work catalogue from Open Library, cached the metadata and added a deterministic offline fallback."
+    },
+    {
+      "role": "user",
+      "verbatim": false,
+      "content": "Ashoka email ids do not actually distinguish students by suffix. Student ids look like firstname.lastname_batch@ashoka.edu.in; staff ids look like first.last@ashoka.edu.in. Cheat and just accept Ashoka email ids. Forget role distinction for now. Maybe use my email id as the librarian. Give me more info on activating Google Cloud and whether it is paid. If paid, suggest a workaround that pattern-matches Ashoka emails."
+    },
+    {
+      "role": "assistant",
+      "verbatim": false,
+      "content": "Implemented domain-based Ashoka email validation with no role inference. Added papaa.morindat_ug2024@ashoka.edu.in as librarian. Explained that basic Google Sign-In with openid/email/profile is free, and that a user-type mistake cannot be edited on an existing Google Cloud project."
+    },
+    {
+      "role": "user",
+      "verbatim": false,
+      "content": "Provided Google OAuth credentials and said: I made a mistake and said Internal instead of External when creating the OAuth client."
+    },
+    {
+      "role": "assistant",
+      "verbatim": false,
+      "content": "Wired the credentials into .env.local, verified the Google redirect, and documented the Internal-vs-External tradeoff in README.md. Internal restricts sign-in to the project owner's Google Workspace organization and cannot be changed; an External client requires a new project and new OAuth client."
+    },
+    {
+      "role": "user",
+      "verbatim": false,
+      "content": "Okay it works for now and rejected my personal email. Now for UI, fix it; it is kinda buggy. Add a dark mode feature too. And as a librarian I do not think I am getting the perks we promised in A4."
+    },
+    {
+      "role": "assistant",
+      "verbatim": false,
+      "content": "Added dark mode, improved responsive layout, and implemented librarian catalogue editing, duplicate-work merging, fine settlement and member-loan renewal from the circulation console."
+    },
+    {
+      "role": "user",
+      "verbatim": true,
+      "content": "The librarian UI is still not fixed properly, and also do the following, copy the entire project into Code/project-4-PY dir, it is already there, an empty github repo cloned, just follow the path, home/Code/project-4-PY. And also put this conversation into json so i can export and share with my friend who will continue with the project"
+    },
+    {
+      "role": "assistant",
+      "verbatim": false,
+      "content": "Found that the running production server was serving stale HTML pointing at a CSS file from an older build, so the browser received 400 for the stylesheet and rendered the librarian console unstyled. Rebuilt cleanly, verified the CSS asset returned 200, fixed the mobile librarian navigation, compacted the stats grid, improved member lookup controls and contrast, added mobile cards for recent circulation, and added persistent fine/renewal success banners. Then copied the project to the handoff repo and generated this JSON."
+    }
+  ],
+  "requirements_implemented": [
+    "Catalogue search with weighted tsvector and pg_trgm fallback",
+    "Faceted filtering by availability, subject, author, year range and language",
+    "Book detail page with editions, copy availability and queue pressure",
+    "Place and cancel holds with visible queue position",
+    "72-hour READY reservations, promotion on return and expiry sweep",
+    "Issue, renew and return loans with role-based policies",
+    "Fine calculation and unpaid-fine borrowing threshold",
+    "Reading lists with PRIVATE, UNLISTED, INSTITUTION and PUBLIC visibility",
+    "List collaborators with VIEWER and EDITOR permissions",
+    "Fractional list ordering and move/remove controls",
+    "Wishlist and ratings",
+    "Deterministic recommendations with a stated reason",
+    "Librarian circulation analytics and audit trail",
+    "Google OAuth plus local demo sign-in",
+    "Warm academic light theme and persistent dark theme",
+    "Librarian work editing, merge, archive and copy withdrawal",
+    "Librarian fine settlement and member-loan renewal"
+  ],
+  "librarian_capabilities": {
+    "circulation": [
+      "Issue a copy by member email and barcode",
+      "Renew a loan, with hold/overdue rules enforced",
+      "Return a copy idempotently",
+      "Run hold-expiry and overdue sweeps",
+      "Look up a member, see unpaid fines and active loans",
+      "Record a fine payment for a member",
+      "Renew a member loan directly from the member lookup"
+    ],
+    "catalogue": [
+      "Create a work, edition and copies with generated barcodes",
+      "Edit title, subtitle, description, authors, subjects, year and language",
+      "Merge a duplicate work into a primary work",
+      "Withdraw an individual copy",
+      "Archive a work while preserving history",
+      "View reports and the audit trail"
+    ],
+    "merge_rules": [
+      "Editions, authors, subjects, list items, wishlist entries and ratings move to the primary work.",
+      "Availability is recomputed for both works.",
+      "The duplicate is archived.",
+      "Merge is refused if the duplicate has live holds or open loans."
+    ]
+  },
+  "recent_ui_fixes": [
+    "Root cause of the unstyled librarian console: stale production HTML referenced an old content-hashed CSS file; the server returned 400. Clean rebuild fixed it.",
+    "Librarian mobile nav is now a 2x2 grid instead of a clipped horizontal scroller.",
+    "Librarian stats use a 2-column mobile grid and 4-column desktop grid.",
+    "Header user name truncation widened and role contrast increased.",
+    "Member lookup input and button heights aligned.",
+    "Receive-return button now uses the primary style.",
+    "Recent circulation has mobile card rows; the full table appears at sm and above.",
+    "Hold-pressure availability text is higher contrast and no longer shrinks.",
+    "Fine settlement and loan renewal now redirect with a success banner so feedback survives server revalidation.",
+    "Data tables and book-detail tables scroll inside their cards; page-level horizontal overflow is eliminated at 390 px."
+  ],
+  "current_state": {
+    "database": {
+      "container": "ashoka-pg",
+      "image": "postgres:16-alpine",
+      "port": "5433",
+      "volume": "ashoka_pgdata",
+      "migrations": [
+        "db/migrations/001_init.sql",
+        "db/migrations/002_fine_payments.sql"
+      ],
+      "seed_counts": {
+        "works": 109,
+        "copies": 245,
+        "members": 16,
+        "lists": 6,
+        "holds": 86,
+        "open_loans": 68,
+        "closed_loans": 162
+      }
+    },
+    "server": {
+      "local_url": "http://localhost:3000",
+      "last_verified_mode": "production build via npx next start -p 3000",
+      "css_asset_verified": true
+    },
+    "demo_accounts": {
+      "student": "student@ashoka.edu.in",
+      "professor": "professor@ashoka.edu.in",
+      "researcher": "researcher@ashoka.edu.in",
+      "staff": "staff@ashoka.edu.in",
+      "librarian": "papaa.morindat_ug2024@ashoka.edu.in",
+      "alternate_librarian": "librarian@ashoka.edu.in"
+    }
+  },
+  "runbook": {
+    "install": "npm install",
+    "configure": "cp .env.example .env.local and fill DATABASE_URL, AUTH_SECRET and optional Google OAuth values",
+    "start_database": "npm run db:start",
+    "create_schema_and_seed": "npm run db:reset",
+    "dev": "npm run dev",
+    "production": "npm run build && npx next start -p 3000",
+    "clean_rebuild_if_css_breaks": "stop the server, rm -rf .next, npm run build, start the server again",
+    "checks": [
+      "npm run typecheck",
+      "npm run lint",
+      "npm run build"
+    ]
+  },
+  "verification_performed": [
+    "TypeScript check clean",
+    "ESLint clean",
+    "Production build succeeds",
+    "CSS asset returns 200 after clean rebuild",
+    "Google OAuth redirect verified earlier; personal non-Ashoka address rejected",
+    "Demo login, catalogue search, book detail, holds, lists, visibility and collaborator flows exercised",
+    "Librarian issue/renew/return, fine settlement, work edit, merge, archive and audit exercised",
+    "Mobile width 390 px checked on public and librarian pages with no page-level horizontal overflow",
+    "Dark mode toggle, persistence and computed dark colours checked"
+  ],
+  "known_limitations": [
+    "Google OAuth requires the friend's own Google Cloud project and credentials.",
+    "The current OAuth client may be Internal; Internal user type cannot be changed after creation.",
+    "Search pagination uses LIMIT/OFFSET rather than keyset pagination.",
+    "Analytics run direct indexed queries over the demo data rather than nightly rollups.",
+    "Notifications are stored in the database and shown in-app; no email/SQS worker.",
+    "Cover upload is not exposed; Open Library URLs are used with a deterministic fallback.",
+    "There is no cron runner; expiry and overdue sweeps are librarian actions or must be scheduled externally.",
+    "Merging is blocked while the duplicate has live holds or open loans."
+  ],
+  "handoff_next_steps": [
+    "Run npm install and npm run db:start in the handoff repo.",
+    "Create .env.local from .env.example; use a fresh AUTH_SECRET.",
+    "Run npm run db:reset to recreate and seed the database.",
+    "Run npm run dev and verify the login page and demo accounts.",
+    "If Google OAuth is needed, create an External OAuth client with redirect URI http://localhost:3000/api/auth/callback/google.",
+    "Replace the OAuth client id/secret and restart the server.",
+    "Run npm run typecheck, npm run lint and npm run build before pushing.",
+    "Do not commit .env.local, OAuth secrets, .next, node_modules or .cache."
+  ],
+  "redacted_secret_note": "The original .env.local values are not included anywhere in this export. Rotate the original Google OAuth client secret if it was shared outside a trusted channel."
+}

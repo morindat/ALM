@@ -1,0 +1,483 @@
+% ============================================================
+%  a4_s8_9.tex -- section 8.4 (Project 4 only) and section 9
+% ============================================================
+
+\section{Project-Specific Technical Analysis}
+
+\noindent\emph{Only \S8.4 --- the subsection for our assigned project --- is
+completed, as Instruction~2 requires. Subsections 8.1--8.3 concern Projects 1--3
+and are intentionally omitted.}
+
+\subsection{Project 4: Ashoka's Library Management and Book Discovery System}
+\label{sec:proj4}
+
+\subsubsection{1. Representing users, books, authors, subjects, editions, loans,
+holds, lists and contributions}
+\textbf{Users} are one table with a \code{role} enum
+(\textsc{student}, \textsc{professor}, \textsc{researcher}, \textsc{staff},
+\textsc{librarian}) rather than a table per role: a person holds exactly one role,
+and all roles share identity, session and profile behaviour. Role-specific loan
+policy is data keyed by role, not subclasses.
+
+\textbf{Books, authors, subjects, editions} are normalised: \code{books} is the
+work, \code{authors} and \code{subjects} are vocabularies, \code{book\_authors} and
+\code{book\_subjects} are join tables (the former carrying \code{author\_order},
+because citation order matters), and \code{editions} carries the ISBN and publisher.
+
+\textbf{Loans} reference a \emph{copy} and a member with
+\code{issued\_at}/\code{due\_at}/\code{returned\_at}/\code{renewals}; open loans are
+those with a null return. \textbf{Holds} reference a \emph{title} and a member with
+\code{queue\_seq}, status and expiry. \textbf{Lists} carry owner, type and
+visibility. \textbf{Contributions} are represented twice, deliberately:
+\emph{content} by \code{list\_items.added\_by} and \emph{authority} by
+\code{list\_collaborators(permission)}. Conflating them would make ``who wrote this
+entry'' indistinguishable from ``who may change this list''.
+
+\subsubsection{2. Distinguishing a book, its editions and catalogue entries}
+This distinction is the backbone of the schema (\figref{fig:erdcat}).
+
+\textbf{Book (work)} --- \code{books}: title, subtitle, original year, language,
+description, subjects, cover key, derived \code{search\_tsv}. \emph{The Left Hand
+of Darkness} is one book regardless of printing. Everything a reader searches and
+every list reference points here.
+
+\textbf{Edition} --- \code{editions}: book, publisher, edition statement, ISBN-13
+(unique when present), year, pages, format. This is what a citation names and an
+order identifies; editions of one work differ in pagination, which matters for a
+course that assigns specific pages.
+
+\textbf{Catalogue entry (copy)} --- \code{catalogue\_entries}: edition, barcode
+(unique), call number, location, acquisition date, condition, and status
+(\textsc{available}, \textsc{on\_loan}, \textsc{reserved}, \textsc{lost},
+\textsc{withdrawn}). Only here is ``which one is in my hand'' meaningful, so only
+here can a loan attach.
+
+Consequently holds attach to the book, loans attach to the copy, and availability
+is reported per edition and aggregated to the book --- which is what lets a reader
+queue for a title while the system still reserves a specific object for them.
+
+\subsubsection{3. Organisation and indexing of the searchable catalogue}
+One structure per access path; availability is included because the brief requires
+filtering on it.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabularx}{\linewidth}{@{}L{2.6cm} L{5.0cm} X@{}}
+\toprule
+\tabhead{Access path} & \tabhead{Structure} & \tabhead{Why} \\
+\midrule
+Title, free text & GIN over weighted \code{tsvector} (title A, authors B,
+subjects C) & weighted ranking; sub-linear retrieval \\
+Title, typos & GIN trigram on \code{books.title} & fallback when full-text returns
+too few rows \\
+Author & B-tree on \code{authors.name} + join via \code{book\_authors} & exact and
+prefix matching on a small vocabulary \\
+Subject & B-tree on \code{book\_subjects(subject\_id)} & subject browsing is an
+equality predicate on a join table \\
+Publication year & B-tree on \code{books.pub\_year} & range predicate; also feeds
+the year facet histogram \\
+Availability & B-tree on \code{books.available\_count} & ``available now'' is a
+range predicate on a maintained counter \\
+Recency / paging & B-tree on \code{(created\_at DESC, id)} & stable keyset
+pagination instead of \code{OFFSET} \\
+\bottomrule
+\end{tabularx}
+\caption{Index strategy.}
+\label{tab:index}
+\end{table}
+
+Two rules apply. \emph{Facets are predicates in the same query}, never a post-filter
+over materialised results, so a filtered search costs about the same as an
+unfiltered one. And \emph{every index is justified by a plan}: we check with
+\code{EXPLAIN (ANALYZE)} that it is used, because a composite index whose leading
+column does not match the predicate still costs on every write.
+
+\subsubsection{4. Adding, updating and removing entries; incomplete and duplicate
+records}
+\textbf{Adding.} Librarian creates a work, then editions, then copies. Validation is
+layered: the form rejects malformed input, the domain enforces rules (at least one
+author, plausible year, ISBN-13 checksum), and the database holds the last line
+(unique ISBN-13 per edition, unique barcode, non-negative counts).
+\textbf{Updating.} Edits are audited with a before/after diff (FR-26) and the search
+vector is regenerated by trigger, so a corrected title is immediately findable.
+\textbf{Removing.} Nothing with history is deleted: a copy becomes
+\textsc{withdrawn}, a work is \emph{archived}, which hides it from search and
+refuses new holds and list additions while preserving loans, holds and list
+references.
+
+\textbf{Incomplete records.} A record may lack a cover, subtitle or ISBN (older
+material). Incompleteness must be \emph{visible}, not blocking: such records are
+flagged \emph{needs review}, remain searchable, and appear on the librarian
+dashboard. Mandatory fields are deliberately minimal --- title, at least one author,
+at least one subject --- because a stricter rule would prevent cataloguing exactly
+the material that most needs it.
+
+\textbf{Duplicates.} Found by A4 (\S7.3): normalised ISBN first, then trigram
+similarity on blocked candidate pairs. The system never merges automatically; it
+presents candidates and a librarian confirms. A merge reparents editions, rewrites
+list items and is audited; the losing work is archived, not deleted, so old links
+still resolve.
+
+\subsubsection{5. Borrowing records: availability, dates, returns, overdue items}
+Every transition is one transaction. \textbf{Issue} (W2) locks the copy, verifies
+availability and policy, writes the loan with a due date from the role's policy,
+sets the copy \textsc{on\_loan} and decrements the counter. \textbf{Renew} is
+permitted only if the loan is open, not overdue, under the renewal limit, and
+\emph{no hold is pending} --- the last condition matters ethically: a renewal must
+not starve the queue. \textbf{Return} sets \code{returned\_at}, computes any fine
+from the policy rate and overdue days, and either frees the copy or marks it
+\textsc{reserved} for the queue head.
+
+\textbf{Due dates are stored, not derived} from \code{issued\_at}, so a policy change
+does not retroactively alter existing loans. \textbf{Overdue} is derived
+(\code{returned\_at IS NULL AND due\_at < now}) \emph{and} materialised by a nightly
+sweep that also drives reminders, because a value computed only on read cannot
+trigger a notification. The sweep reconciles the two, so ``overdue'' cannot mean
+one thing on the reader's page and another in the report.
+
+\subsubsection{6. Holds: queue maintenance, ordering and notification}
+\textbf{Placement.} Accepted only when no copy is available (FR-12); otherwise the
+reader is offered a direct borrow. Placement allocates the next monotone
+\code{queue\_seq} inside a transaction holding the book's availability row lock, so
+two simultaneous requests cannot receive the same sequence.
+
+\textbf{Ordering.} Strict FIFO by \code{queue\_seq}. We deliberately avoid a
+priority score: a fair queue is defensible to a reader in one sentence. A partial
+unique index on \code{(member, book)} for live states stops one member occupying
+two places.
+
+\textbf{Cancellation.} The hold becomes \textsc{cancelled} and is excluded from
+position counts; later positions improve implicitly. No renumbering, because that is
+a write storm on a read-hot table (C2).
+
+\textbf{Promotion.} On return, if a queue exists the copy is reserved for the
+smallest \code{queue\_seq}; that hold becomes \textsc{ready} with a 72-hour expiry.
+Expiry releases the reservation and promotes the next member. Promotion is one
+transaction touching loan, copy, hold and outbox together, so ``reserved for you''
+cannot exist without a hold that says so.
+
+\textbf{Notification.} Promotion publishes \code{hold.ready} after commit; a worker
+sends email via SES and writes an in-app notice. Delivery failure is retried and
+never rolls back the promotion --- the copy stays reserved, which is the safer
+failure direction. Position is also shown on every visit, so a member does not
+depend on email.
+
+\subsubsection{7. Course lists, multiple contributors, ownership and permissions}
+A course list is a reading list with \code{list\_type = COURSE} and optional course
+and term, not a separate entity: it needs everything a list needs and the only
+differences are metadata and default visibility.
+
+\textbf{Ownership.} Exactly one owner. Only the owner changes visibility, transfers
+ownership or deletes the list --- a deliberate asymmetry: editors improve content
+without being able to widen the audience.
+
+\textbf{Contributors.} \code{list\_collaborators(list\_id, user\_id, permission,
+invited\_by, accepted\_at)}; \textsc{editor} adds, removes, reorders and annotates,
+\textsc{viewer} reads. Invitations are accepted explicitly, so a list cannot be
+pushed into someone's profile without consent. Items record \code{added\_by}, giving
+attribution without authority.
+
+\textbf{Course behaviour.} A professor may mark one list per course section as
+\emph{authoritative}; students reach it from the course context rather than by
+search, and it is read-only for them regardless of visibility --- seeing a syllabus
+is not permission to edit it.
+
+\subsubsection{8. Sharing and discovering lists; visibility settings}
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabularx}{\linewidth}{@{}L{1.9cm} L{4.2cm} L{3.4cm} X@{}}
+\toprule
+\tabhead{Visibility} & \tabhead{Who can read} & \tabhead{Discovery} &
+\tabhead{Typical use} \\
+\midrule
+\textsc{private} & owner and invited collaborators & never listed & a personal
+to-read pile \\
+\textsc{unlisted} & anyone with the link & not listed, not searchable & sharing
+with a group outside the platform \\
+\textsc{institution} & any signed-in member & listed and searchable by members &
+a course list, a departmental collection \\
+\textsc{public} & anyone, including unauthenticated visitors & on the public
+catalogue & an open resource \\
+\bottomrule
+\end{tabularx}
+\caption{Visibility levels. \textsc{unlisted} exists because ``shared'' and
+``findable'' are different questions.}
+\label{tab:vis}
+\end{table}
+
+\textbf{Enforcement.} The predicate is composed into the SQL of the single
+repository entry point that builds list queries (DD4), and applied to item
+endpoints and cover retrieval for list views. Unauthorised access to a private list
+returns \code{404}, not \code{403}, so its existence is not disclosed. An
+authorisation matrix test covers four visibilities against five roles.
+
+\textbf{Discovery.} Members browse public and institutional lists ranked by recency
+and activity, filtered by subject, type and course. Searching list titles and
+descriptions is separate from searching books, so no aggregate count can reveal a
+private list.
+
+\subsubsection{9. Personal reading profiles}
+The profile is a \emph{read model}: it owns only genuinely personal tables
+(\code{wishlist\_items}, \code{book\_ratings}) and composes the rest through the
+modules that own them --- current loans with due dates and renewal eligibility from
+Circulation; active holds with position, queue length and expiry from Holds;
+reading history from closed loans; lists owned or contributed to from Reading
+lists. Because it composes rather than duplicates, it cannot drift from the truth.
+The cost is several reads per page, acceptable for a page opened occasionally and
+mitigated by a cache invalidated on the member's own mutations.
+
+\textbf{Privacy.} A profile is visible to its owner; other members see a display
+name and public lists only. Borrowing history never appears on a public surface
+(NFR-06): a reading history is sensitive even when no individual loan is.
+
+\subsubsection{10. Recommendations and their limitations}
+The method is A3 (\S7.3): candidates from subject neighbours, author affinity,
+co-borrow and trend; scoring by a damped, recency-weighted cosine plus a
+logarithmic popularity prior; diversification by maximal marginal relevance.
+Signals and why: \emph{reading history} is the strongest evidence of taste but is
+sparse; \emph{wishlist} expresses intent without commitment; \emph{ratings} are the
+only explicit signal and are weighted highest per observation; \emph{list activity}
+captures curation the member engaged with, which is how a course list influences
+recommendations without anyone declaring an interest. Every result carries a reason
+derived from its dominant term, and its availability.
+
+\textbf{Limitations, stated plainly.} \emph{Popularity bias} --- co-borrow and trend
+signals favour titles already popular, so the system can reinforce demand unless
+diversification is tuned; we surface a ``less borrowed'' shelf to make the bias
+visible. \emph{Cold start} --- a new member gets subject-level trends, a population
+average. \emph{Coarse taxonomy} --- library subjects are broader than taste; two
+books in ``Philosophy'' may be nothing alike. \emph{Sparse catalogue} --- with a few
+thousand works, co-borrow is thin and content signals dominate. \emph{No negative
+feedback} --- a member cannot say ``not this''; we would rather add that than tune
+weights we cannot yet justify empirically.
+
+\subsubsection{11. Analytics: popular books, curated titles and trends}
+Analytics are precomputed into daily rollups by a job reading the replica, so
+dashboards never aggregate over the primary at peak.
+
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabularx}{\linewidth}{@{}L{3.0cm} L{5.0cm} X@{}}
+\toprule
+\tabhead{Measure} & \tabhead{Definition} & \tabhead{Caveat that must accompany it} \\
+\midrule
+Popular books & loans issued per title in the period & popularity of \emph{access},
+not quality; a short-loan textbook outranks a novel nobody finishes \\
+Hold pressure & live holds per available copy, highest ratio first & the strongest
+acquisition signal; unbounded at zero copies, so reported with the copy count \\
+Frequently curated & distinct lists containing a title, capped per list &
+one enthusiast cannot skew it; ten course lists mean something different from ten
+personal lists, so list type is shown \\
+Subject trends & loans and holds aggregated over the subject tree & subtree
+aggregation means a parent equals the sum of its children, which must be stated to
+avoid double counting \\
+Overdue rate & open loans past due over open loans & a management signal, not a
+judgement about readers \\
+\bottomrule
+\end{tabularx}
+\caption{Analytics measures and their caveats.}
+\label{tab:analytics}
+\end{table}
+
+Rollups are keyed by \code{(day, subject)} and \code{(day, book)} and recomputed
+idempotently over a trailing window, so a late return corrects history instead of
+being lost.
+
+\subsubsection{12. Cover images and other uploaded resources}
+\textbf{Database versus object storage.} The database stores metadata ---
+\code{object\_key}, MIME type, byte size, dimensions, checksum, uploader --- and
+never the bytes. \textbf{Upload.} The browser requests a presigned PUT; Media
+validates the declared type and size, derives a content-addressed key
+(\code{covers/<bookId>/<sha256>.<ext>}) and returns a URL valid for minutes. The
+client uploads directly to S3, so bytes never traverse the application server; a
+callback verifies the stored object and deletes it on mismatch. \textbf{Delivery.}
+Reads go through CloudFront with a long cache lifetime; because the key is
+content-addressed, replacing a cover yields a new URL and needs no invalidation.
+
+\textbf{Why not \code{bytea}.} Image payloads inflate the write-ahead log, bloat
+backups and compete with index pages for the buffer cache, directly threatening
+NFR-01. Object storage gives cheap durability and CDN delivery. Exported reports and
+generated list PDFs follow the same rule, with lifecycle policies for expiry.
+
+\subsubsection*{The distinction the brief asks us to preserve}
+\textbf{Catalogue availability} is a property of copies: how many are on the shelf
+now --- derived, cached, reconciled. \textbf{Borrowing records} are history: who had
+which copy, with what due date and fine, immutable once closed. \textbf{Hold queues}
+are \emph{future demand}: who waits and in what order. No query may infer one from
+another --- which is why availability is not simply ``copies minus open loans'',
+since a copy reserved for a queue head is neither available nor borrowed. Shared
+lists are represented by three separate facts (owner, collaborator rows,
+visibility) and enforced in one place, with an authorisation matrix test as
+evidence that enforcement matches representation.
+
+% ============================================================
+\section{AI-Assisted Software Development Life Cycle}
+
+The team used an AI assistant throughout this design phase. Below we separate
+planned use (for the build) from use that has already happened (for this document),
+and record what was kept and what was rejected after checking.
+
+\subsection{AI Use Across SDLC Phases}
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabularx}{\linewidth}{@{}L{2.2cm} L{4.2cm} X@{}}
+\toprule
+\tabhead{Phase} & \tabhead{AI task} & \tabhead{Validation applied} \\
+\midrule
+Requirements & \emph{Used.} Prompted for stakeholders, ambiguities and edge cases &
+Each item checked against the brief; suggestions with no textual basis dropped
+(\S9.2) \\
+System analysis & \emph{Used.} Candidate use cases, workflows, error conditions &
+Kept only cases traceable to a requirement; each error row tied to a specific
+concurrency or failure mechanism \\
+Architecture & \emph{Used.} Layering options, module boundaries, critique of the
+monolith & Boundaries accepted only where a module owned its tables uniquely; the
+scaling objection recorded as a trade-off (DD1) rather than dismissed \\
+Data structures \& algorithms & \emph{Used.} Compared queue representations;
+recalled complexity bounds & Bounds re-derived by hand and matched against
+PostgreSQL documentation for the specific index types \\
+Implementation & \emph{Planned.} Boilerplate, repository scaffolding, fixtures &
+Read, explained and tested by the author before merge; unexplained generated code is
+rejected regardless of behaviour \\
+Testing & \emph{Used (design).} Boundary and race-condition cases, including the
+concurrent-hold and double-promotion cases & Listed as \emph{planned} verification;
+none reported as passing, because the system is not yet built \\
+Debugging & \emph{Used.} Diagnosed \LaTeX/TikZ compile failures in our diagrams &
+Each fix verified by recompiling (\S9.4) \\
+UI/UX & \emph{Planned.} Layout alternatives for catalogue and list pages & Evaluated
+against NFR-08 before adoption \\
+Documentation & \emph{Used.} Drafted and reorganised prose; generated diagram code &
+Every factual claim checked against our own design; diagrams compiled and visually
+inspected \\
+Evaluation & \emph{Planned.} Organise findings from testing & Later submissions must
+cite measured results, not model assertions \\
+\bottomrule
+\end{tabularx}
+\caption{Planned and actual AI use.}
+\label{tab:aiphases}
+\end{table}
+
+\subsection{Problem Decomposition and Design Questions}
+\textbf{Representative prompt (abridged).}
+\begin{quote}\small\itshape
+``We are building a library management and book-discovery system for a university
+as a two-person student team. Requirements: role-based access for students,
+professors, researchers, staff and librarians; a searchable catalogue with
+availability; holds with queue positions on unavailable books; shared reading lists
+with collaborator permissions and visibility levels; personal reading profiles;
+statistics and recommendations. Break this into components and list the ten hardest
+design questions, with trade-offs for each.''
+\end{quote}
+
+\textbf{Components suggested.} Identity, Catalogue, Circulation, Holds, Lists,
+Profiles, Recommendations, Analytics, Media, Notifications --- \emph{retained}, as
+the split matches our six functional areas plus implementation-oriented separations.
+\emph{Changed:} the model placed availability computation inside Catalogue only; we
+moved counter maintenance into Circulation's write path too, since issues and returns
+are what change it. \textbf{Questions retained:} queue ordering and cancellation;
+availability derived versus stored; where visibility is enforced; duplicate
+detection; cold start.
+
+\textbf{Suggestions rejected.} \emph{Elasticsearch for catalogue search} --- creates
+a dual-write consistency problem and cannot join a hold transaction (DD3).
+\emph{Integer queue position renumbered on cancel} --- $O(n)$ writes on a read-hot
+table for no observable benefit (A1, C2). \emph{A table per role} --- single table
+plus policy keeps role changes cheap. \emph{Auto-merge above a similarity
+threshold} --- a false merge is destructive; we require librarian confirmation (A4).
+
+\textbf{An important issue the tool missed.} The model's availability was binary
+(available/borrowed), which makes the requirement that a returning copy goes to the
+front of the queue unrepresentable: such a copy is neither available nor on loan. We
+introduced the \textsc{reserved} copy state and made return-to-queue a distinct
+transition. This was the largest correction we made to AI-generated analysis, and it
+came from reading the brief's ``Important'' paragraph closely rather than from the
+model.
+
+\subsection{Comparison of Design Alternatives}
+\begin{table}[htbp]
+\centering\footnotesize
+\begin{tabularx}{\linewidth}{@{}L{1.9cm} L{3.2cm} L{3.2cm} X@{}}
+\toprule
+\tabhead{Decision} & \tabhead{Alternative A} & \tabhead{Alternative B} &
+\tabhead{Comparison and final choice} \\
+\midrule
+Architecture & Single tier, no internal boundaries & Microservices per area &
+A is quickest to write but lets Holds write Loans' tables, making the availability
+invariant unenforceable. B costs distributed transactions for a two-person team.
+\textbf{Chosen:} modular monolith (DD1). \\
+Database & MongoDB, one document per book & PostgreSQL 16 & A fits a book document
+naturally but makes queueing, partial unique constraints and cross-entity
+reporting awkward. B gives exclusion constraints, partial indexes and
+transactional queueing. \textbf{Chosen:} PostgreSQL (DD2, DD3). \\
+Data storage & Images as \code{bytea} & S3 + CloudFront & A keeps one system but
+inflates the WAL and backups and competes for buffer cache, threatening NFR-01. B
+adds a second system but is cheaper, durable and cacheable. \textbf{Chosen:} S3 with
+metadata in the database (Q12). \\
+Technology & Django + DRF & Next.js + TypeScript & A gives an ORM and admin free; B
+gives one language across UI and API and server components that render
+permission-checked HTML. Both viable; \textbf{chosen:} Next.js, because
+authorise-before-render becomes structural rather than disciplinary. \\
+\bottomrule
+\end{tabularx}
+\caption{Alternative comparison. Each row records what was checked, not only what
+was chosen.}
+\label{tab:alt}
+\end{table}
+
+\subsection{AI Usage and Validation Log}
+{\footnotesize
+\begin{longtable}{@{}L{1.9cm} L{3.6cm} L{4.2cm} L{4.0cm}@{}}
+\toprule
+\tabhead{Phase} & \tabhead{AI tool / task} & \tabhead{Team validation} &
+\tabhead{Decision / evidence} \\
+\midrule
+\endfirsthead
+\toprule
+\tabhead{Phase} & \tabhead{AI tool / task} & \tabhead{Team validation} &
+\tabhead{Decision / evidence} \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Requirements & AI assistant; asked for stakeholders, ambiguities and edge cases
+from the brief & Each item mapped to a sentence in the brief; two suggested
+stakeholders (alumni, external borrowers) had no basis and were dropped &
+\textbf{Modified.} Reduced to the five roles the brief names plus the institution \\
+Specification & Asked for candidate requirements and failure conditions for holds
+and loans & Ran each row against the brief's ``Important'' paragraphs; merged rows
+that were not independently testable & \textbf{Modified.} 26 FRs from a longer
+draft, each with one observable behaviour \\
+Architecture & Asked for layering alternatives and a critique of the monolith &
+Compared against the one-transaction constraint spanning Hold and Loan; the scaling
+objection recorded, not suppressed & \textbf{Accepted with documented trade-off}
+(DD1) \\
+Algorithms & Asked to compare queue representations with complexity bounds &
+Bounds re-derived by hand; the $O(1)$ position claim confirmed, but its $O(n)$
+cancellation cost decided against it & \textbf{Modified.} Monotone sequence chosen,
+rationale in A1 \\
+Implementation & Asked for TikZ/UML diagram code and a document skeleton &
+Compiled every diagram. Three defects found and fixed: a missing TikZ library, an
+invalid option (\code{hyphenpenalty} as a TikZ key), and a style name
+(\code{step}) colliding with a built-in key & \textbf{Accepted after repair.}
+Evidence: compilation succeeds with zero errors; each figure visually inspected \\
+Testing & Asked for boundary and race-condition test ideas & Kept only cases
+expressible against our schema (concurrent last-copy issue, double promotion,
+duplicate ISBN); rejected generic advice & \textbf{Modified.} Recorded as planned
+verification in \S4.4; none claimed as passing \\
+Documentation & Asked to reorganise drafted prose to the assignment's numbering &
+Checked every factual claim against our design; removed unsupported claims (e.g.\
+performance figures presented as measurements) & \textbf{Accepted after editing.}
+All performance targets labelled team assumptions \\
+\bottomrule
+\end{longtable}
+}
+
+\paragraph{Responsible use.} No confidential university data, credentials or
+personal information were submitted to any AI service; the catalogue will be seeded
+from public Open Library data and synthetic accounts. Three risks of relying on AI
+output are noted: \emph{plausible but unverifiable claims} (mitigated by labelling
+every target an assumption and re-deriving every complexity bound), \emph{design
+blind spots} (the reserved-copy state above is a concrete example), and \emph{code
+that compiles but is not understood} (mitigated by a rule that no generated code is
+merged unless a team member can explain it and a test covers it). The team is
+responsible for every claim in this document.

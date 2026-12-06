@@ -1,0 +1,343 @@
+         AI for the Software Development Life Cycle
+How AI changes the way we plan, design, build, test and maintain software
+
+
+           Partha Pratim Das and Soumyadip Bandyopadhyay
+
+                             Ashoka University
+
+
+
+
+                                                                            1 / 19
+First, what is the SDLC?
+
+Software Development Life Cycle (SDLC)
+A step-by-step process used by a team to turn an idea into reliable software—and keep it
+useful after release.
+
+
+
+
+                                                                                           2 / 19
+First, what is the SDLC?
+
+Software Development Life Cycle (SDLC)
+A step-by-step process used by a team to turn an idea into reliable software—and keep it
+useful after release.
+
+
+
+
+    Planning here is Requirements Capture mentioned earlier
+    SDLC we will qualify as HI-SDLC later
+                                                                                           2 / 19
+What is AI doing in the SDLC?
+
+
+
+
+Important Note: AI Copilot Across SDLC
+AI Copilot can support all seven SDLC stages: Planning, Requirements Analysis, Design,
+Coding, Testing, Deployment and Maintenance.
+The level of AI assistance varies across stages. Humans remain responsible for reviewing
+outputs, making decisions and validating correctness.
+                                                                                           3 / 19
+Practical Example: Route-Planning Application
+
+ SDLC Stage        HI-SDLC: Human Work                      AI-SDLC: AI Support
+ Requirements      People ask users what they need.         AI organises and summarises user
+                                                            feedback.
+ Design            People choose the system structure.      AI suggests possible architectures and
+                                                            designs.
+ Coding            Developers write the program.            AI generates code and explains its
+                                                            functionality.
+ Testing           People create and execute test cases.    AI suggests additional test cases and
+                                                            detects defects.
+ Improving         People fix bugs and release updates.     AI analyses errors and recommends
+                                                            improvements.
+
+
+The Most Important Idea
+AI does not replace the software development process. It changes how tasks are performed and
+introduces new checks for correctness, security and reliability.
+                                                                                                     4 / 19
+Contd..
+
+
+
+Human-in-the-Loop (HITL) in Testing
+ 1   Human: Defines the test plan and acceptance criteria.
+ 2   AI: Suggests and generates test cases.
+ 3   Human: Reviews and validates AI-generated test cases.
+ 4   Execution: Tests are executed and results are analysed.
+ 5   Human: Approves the results and decides corrective actions.
+
+
+
+
+                                                                   5 / 19
+What Changes in AI-SDLC?
+
+
+HI-SDLC                             AI-SDLC
+     Humans perform most tasks.        Humans collaborate with AI.
+     Manual coding and testing.        AI-assisted code generation.
+     Human-driven decisions.           AI-supported testing.
+     Traditional validation.           Continuous validation of AI outputs.
+
+
+Think About It
+ 1   What does AI do?
+ 2   What does the human do?
+ 3   How do we verify the result?
+
+                                                                              6 / 19
+What is AI doing in the SDLC?
+
+
+Traditional workflow                                 AI-assisted workflow
+     People perform most tasks manually.                  AI helps draft, summarize, generate and
+     Tools automate specific, predefined                  analyze.
+     steps.                                               AI tools can connect tasks across stages.
+     Feedback may take time to reach the                  People review outputs and make
+     team.                                                decisions.
+
+                AI assistance + Human judgement + Verification
+                AI can speed up work; it does not guarantee that the result is correct.
+
+Remember
+The stages are connected. Feedback from testing and users can send a team back to an earlier stage.
+
+
+                                                                                                  7 / 19
+1. Planning: From an idea to a project plan
+
+
+
+What the team does
+    Understand the problem and goals.
+                                                 Mini example
+                                                 Idea: Build a campus bus app.
+    Decide scope, people, time and resources.
+How AI helps                                     Ask AI: “Suggest a 6-week
+                                                 development plan for a campus bus
+    Summarizes stakeholder interviews.
+                                                 tracking app.”
+    Suggests milestones and task lists.
+                                                 AI drafts milestones; the team
+    Helps draft a roadmap and estimate effort.
+                                                 checks feasibility and priorities.
+
+
+
+
+                                                                                      8 / 19
+2. Requirements Analysis: What should the software do?
+
+What the team does
+    Talk to users and understand needs.
+                                                      Mini example
+                                                      User says: “I want to know when my
+    Write functional and non-functional
+                                                      bus will arrive.”
+    requirements.
+    Check that requirements are clear and testable.   AI draft: “The app shall display the
+                                                      estimated arrival time of the selected
+How AI helps
+                                                      bus.”
+    Converts emails, chats and feedback into
+    requirement drafts.                               Human asks: How accurate? How
+                                                      often updated?
+    Finds missing, duplicate or conflicting
+    requirements.
+    Suggests acceptance criteria.
+
+
+                                                                                          9 / 19
+3. Design: How will the system work?
+
+
+
+What the team does
+    Choose architecture and technologies.
+                                                      Mini example
+                                                      For the bus app, AI may suggest:
+    Design screens, databases and APIs.
+                                                      mobile app + location service +
+    Consider performance, security and scalability.   backend API + database.
+How AI helps
+                                                      The architect checks privacy, cost,
+    Suggests architecture and technology options.     reliability and whether the design fits
+    Generates UI mock-ups and prototypes.             the campus.
+    Drafts database schemas and API designs.
+
+
+
+
+                                                                                           10 / 19
+4. Coding: Turning the design into software
+
+
+
+What the team does
+    Write code and integrate modules.
+                                                    Mini example
+                                                    Prompt: “Write a Python function
+    Debug, refactor and document.
+                                                    that calculates the distance between
+How AI helps                                        two GPS coordinates.”
+    Generates code from natural-language prompts.
+                                                    AI proposes code. A developer checks
+    Explains unfamiliar code and suggests fixes.    units, edge cases, correctness and
+    Recommends refactoring and writes               security before using it.
+    documentation.
+
+
+
+
+                                                                                       11 / 19
+5. Testing: Does the software behave correctly?
+
+
+What the team does
+    Test normal and unusual inputs.
+                                              Mini example
+                                              For bus arrival estimates, AI suggests
+    Find bugs and check expected behaviour.
+                                              tests for: no GPS signal, stale
+    Run regression and performance tests.     location, very long delay and missing
+How AI helps                                  bus ID.
+    Suggests test cases and edge cases.       The test suite checks the actual
+    Generates test data and test scripts.     application against expected results.
+    Detects unusual behaviour and visual
+    differences.
+
+
+
+                                                                                  12 / 19
+6. Deployment: Making the software available
+
+
+What the team does
+    Prepare the release environment.
+                                                        Mini example
+                                                        After a new release, AI monitoring
+    Deploy the application and monitor it.
+                                                        detects that bus-location requests are
+    Roll back safely if something goes wrong.           failing more often than usual.
+How AI helps
+                                                        The operations team investigates
+    Finds bottlenecks in build and release pipelines.   before the issue affects more users.
+    Helps automate routine deployment tasks.
+    Analyzes logs and metrics to flag possible
+    failures.
+
+
+
+                                                                                               13 / 19
+7. Maintenance: Keeping software useful
+
+
+
+What the team does
+    Fix bugs and release updates.
+                                                      Mini example
+                                                      Many students report “bus location
+    Respond to user feedback.
+                                                      not updating.” AI groups similar
+    Improve performance and support new needs.        reports and summarizes likely causes.
+How AI helps
+                                                      Engineers inspect logs, reproduce the
+    Groups and prioritizes bug reports.               issue and approve a fix.
+    Summarizes incidents and suggests root causes.
+    Recommends fixes and identifies inefficiencies.
+
+
+
+
+                                                                                         14 / 19
+One project, seven AI touchpoints
+
+ SDLC stage       AI can help with...                        Human responsibility
+ Planning         Roadmaps, task estimates                   Set goals and priorities
+ Analysis         Requirement drafts, ambiguity checks       Confirm user needs
+ Design           Architecture options, prototypes           Choose safe, suitable design
+ Coding           Code, refactoring, documentation           Review and understand code
+ Testing          Test ideas, test scripts, anomaly detec-   Judge coverage and correctness
+                  tion
+ Deployment       Pipeline support, log analysis             Approve release and rollback
+ Maintenance      Bug grouping, root-cause suggestions       Diagnose and authorize fixes
+
+
+Key idea
+AI support can create feedback loops: production incidents inform maintenance, testing, design and
+even requirements.
+
+
+                                                                                                     15 / 19
+The risks: Why human review still matters
+
+
+
+What can go wrong?                            Good engineering practice
+    Incorrect or invented code.                   Review AI-generated outputs.
+    Security and privacy vulnerabilities.         Run tests and security checks.
+    Missed dependencies or project context.       Protect confidential data.
+    Biased, incomplete or outdated                Keep changes traceable.
+    suggestions.                                  Use human approval for important
+                                                  decisions.
+                 Treat AI output as a proposal—not as proof.
+
+
+                                                                                     16 / 19
+Class activity: Use AI to improve a bus app
+
+
+
+  1   A student reports: “The app shows the wrong bus arrival time.”
+  2   Ask an AI assistant to suggest three possible causes.
+  3   Ask it to propose two test cases for each cause.
+  4   Decide which evidence a developer must collect before changing the code.
+
+Discuss with a partner
+Which SDLC stages are involved? What can AI do, and what must a human verify?
+
+
+
+
+                                                                                 17 / 19
+AI-SDLC: Benefits, Risks and Productivity Trade-off
+
+Potential Benefits                                     Potential Risks
+      Faster code generation and documentation.             Incorrect or unreliable AI-generated outputs.
+      Reduced repetitive development tasks.                 Security and privacy vulnerabilities.
+      Faster generation of test cases.                      Missing requirements and project context.
+      Assistance in debugging and problem                   Over-reliance on AI-generated solutions.
+      solving.
+                                                            Additional debugging and rework.
+      Exploring alternative designs quickly.
+
+Why Human-in-the-Loop (HITL) Matters
+  1   Check: Review AI-generated requirements, designs and code.
+  2   Verify: Perform testing, security checks and correctness validation.
+  3   Correct: Identify errors and modify unreliable outputs.
+  4   Approve: Humans take responsibility for important decisions.                                     18 / 19
+Take-home messages
+
+   AI can assist every SDLC stage—not only coding.
+   AI can reduce repetitive work and help teams explore alternatives faster.
+   Requirements, architecture, security and correctness still need engineering judgement.
+   Testing and review become even more important when code is generated by AI.
+
+
+Source
+   Cole Stryker, “AI in the SDLC,” IBM Think, published 14 April 2026.
+   https://www.ibm.com/think/topics/ai-in-sdlc
+   https://claude.com/resources/articles/the-ai-native-sdlc-playbook
+   https:
+   //www.atlassian.com/blog/ai-at-work/ai-sdlc-transformation-playbook
+
+
+                                                                                            19 / 19
+

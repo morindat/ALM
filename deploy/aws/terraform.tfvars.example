@@ -1,0 +1,28 @@
+aws_region  = "ap-south-1"
+project     = "ashoka-library"
+environment = "demo"
+
+# Use the ALB DNS over HTTP for the first smoke test; set this to the real
+# HTTPS URL after ACM/Route 53 is configured.
+site_url = ""
+
+# Keep the demo login off in a real deployment.
+demo_auth = false
+
+# Google OAuth. Leave empty to keep the Google button disabled.
+google_client_id     = ""
+google_client_secret = ""
+
+# SES: the sender must be verified. In sandbox, recipients must be verified too.
+ses_from_email = "library@example.edu"
+ses_from_name  = "Ashoka Library"
+ses_domain     = ""
+
+# Must be globally unique.
+cover_bucket_name = "ashoka-library-demo-covers-CHANGE-ME"
+
+# db.t4g.micro is the cheapest demo option.
+db_instance_class = "db.t4g.micro"
+
+# Optional ACM certificate for the HTTPS listener.
+certificate_arn = ""

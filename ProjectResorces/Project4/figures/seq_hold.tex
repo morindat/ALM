@@ -1,0 +1,65 @@
+% ============================================================
+%  seq_hold.tex -- sequence diagram: placing a hold on an
+%  unavailable book
+% ============================================================
+\begin{tikzpicture}[x=1cm, y=1cm]
+  \tikzset{
+    ph/.style={draw=umlblue, line width=0.6pt, fill=umllight, rectangle,
+        minimum width=2.5cm, minimum height=0.62cm, align=center,
+        font=\tiny\bfseries, inner sep=1.5pt},
+    lbl/.style={font=\tiny, fill=white, fill opacity=0.92, text opacity=1,
+        inner sep=1pt}
+  }
+
+  % ---------------- participants ----------------
+  \node[ph] (p1) at (0,    9.4) {Member\\{\tiny\mdseries browser}};
+  \node[ph] (p2) at (3.4,  9.4) {Route handler\\{\tiny\mdseries Next.js}};
+  \node[ph] (p3) at (6.8,  9.4) {HoldService\\{\tiny\mdseries domain}};
+  \node[ph] (p4) at (10.2, 9.4) {PostgreSQL\\{\tiny\mdseries RDS}};
+  \node[ph] (p5) at (13.6, 9.4) {SQS / SES\\{\tiny\mdseries async}};
+
+  % ---------------- lifelines ----------------
+  \foreach \p in {p1,p2,p3,p4,p5}{%
+    \draw[densely dashed, umlgrey, line width=0.4pt]
+          (\p.south) -- (\p.south |- 0,1.15);}
+
+  % ---------------- activation on the service ----------------
+  \draw[draw=umlblue!60, fill=umlblue!12, line width=0.4pt]
+        (6.62,7.62) rectangle (6.98,3.05);
+
+  % ---------------- messages ----------------
+  \draw[->, line width=0.5pt] (0,8.60) -- (3.4,8.60)
+    node[lbl, midway] {POST /books/\{id\}/holds};
+  \draw[->, line width=0.5pt] (3.4,7.95) -- (6.8,7.95)
+    node[lbl, midway] {placeHold(memberId, bookId)};
+  \draw[->, line width=0.5pt] (6.8,7.30) -- (10.2,7.30)
+    node[lbl, midway] {BEGIN};
+  \draw[->, line width=0.5pt] (6.8,6.65) -- (10.2,6.65)
+    node[lbl, midway, align=center] {SELECT availability\\ \textbf{FOR UPDATE}};
+  \draw[->, dashed, umlgrey, line width=0.45pt] (10.2,6.00) -- (6.8,6.00)
+    node[lbl, midway] {available = 0};
+  \draw[->, line width=0.5pt] (6.8,5.35) -- (10.2,5.35)
+    node[lbl, midway, align=center] {INSERT INTO holds\\ RETURNING queue\_seq};
+  \draw[->, dashed, umlgrey, line width=0.45pt] (10.2,4.70) -- (6.8,4.70)
+    node[lbl, midway] {queue\_seq = 4};
+  \draw[->, line width=0.5pt] (6.8,4.05) -- (10.2,4.05)
+    node[lbl, midway] {COMMIT};
+  \draw[->, line width=0.5pt] (6.8,3.40) -- (13.6,3.40)
+    node[lbl, midway] {publish hold.placed};
+  \draw[->, dashed, umlgrey, line width=0.45pt] (6.8,2.75) -- (3.4,2.75)
+    node[lbl, midway] {Hold \{position: 4\}};
+  \draw[->, dashed, umlgrey, line width=0.45pt] (3.4,2.10) -- (0,2.10)
+    node[lbl, midway] {201 Created};
+
+  % ---------------- alternative branches ----------------
+  \node[draw=umlred!70, line width=0.5pt, fill=umlredlt, rounded corners=2pt,
+        align=left, font=\tiny, text width=13.2cm, inner sep=4pt]
+        at (6.8,0.45)
+        {\textbf{alt} [available\_copies $>$ 0] --- reject with
+         \texttt{409 BOOK\_AVAILABLE} and offer a direct borrow.
+         \textbf{alt} [a live hold already exists for this member] ---
+         \texttt{409 HOLD\_EXISTS} plus the existing queue position.
+         \textbf{alt} [row lock timeout] --- retry twice with jitter, then
+         \texttt{503 TRY\_AGAIN}; the hold is never written without a
+         confirmed \texttt{queue\_seq}.};
+\end{tikzpicture}

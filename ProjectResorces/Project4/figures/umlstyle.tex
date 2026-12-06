@@ -1,0 +1,102 @@
+% ============================================================
+%  umlstyle.tex -- shared TikZ/UML configuration
+%  Loaded from the preamble of every document in this project.
+%  Diagram files contain ONLY a tikzpicture environment so that
+%  they can be \input inside \resizebox.
+% ============================================================
+\usepackage{tikz}
+\usetikzlibrary{
+  positioning, calc, fit, backgrounds, arrows.meta,
+  shapes.geometric, shapes.multipart, shapes.arrows,
+  decorations.pathmorphing, decorations.markings,
+  matrix, chains, patterns
+}
+
+% ---------- palette ----------
+\definecolor{umlblue}{HTML}{1F4E79}
+\definecolor{umllight}{HTML}{E8F0F8}
+\definecolor{umlsteel}{HTML}{2E75B6}
+\definecolor{umlgreen}{HTML}{2F6B45}
+\definecolor{umlgreenlt}{HTML}{E4F0E7}
+\definecolor{umlorange}{HTML}{B5651D}
+\definecolor{umlorangelt}{HTML}{FBEEE0}
+\definecolor{umlpurple}{HTML}{5B3E86}
+\definecolor{umlpurplelt}{HTML}{EEE8F6}
+\definecolor{umlgrey}{HTML}{5A5A5A}
+\definecolor{umlgreybg}{HTML}{F2F2F2}
+\definecolor{umlred}{HTML}{A32A2A}
+\definecolor{umlredlt}{HTML}{F8E6E6}
+
+% ---------- global tikz options ----------
+\tikzset{
+  every picture/.style={font=\sffamily},
+  >={Stealth[round]},
+  % generic node
+  box/.style={
+      draw=umlblue, line width=0.5pt, rounded corners=2pt,
+      fill=umllight, align=center, inner sep=3pt,
+      font=\scriptsize
+    },
+  % actor in use-case diagrams
+  actor/.style={
+      draw=umlblue, line width=0.7pt, fill=umlblue!8,
+      ellipse, minimum width=1.9cm, minimum height=0.72cm,
+      align=center, font=\scriptsize\bfseries, inner sep=1pt
+    },
+  % use case
+  usecase/.style={
+      draw=umlsteel, line width=0.5pt, fill=white,
+      ellipse, text width=2.55cm, minimum height=0.95cm,
+      align=center, font=\scriptsize, inner sep=1pt
+    },
+  % class box
+  klass/.style={
+      draw=umlblue, line width=0.6pt, fill=umllight,
+      rectangle, align=left, font=\scriptsize,
+      inner sep=2pt, text width=3.35cm
+    },
+  % entity box (ER)
+  entity/.style={
+      draw=umlgreen, line width=0.7pt, fill=umlgreenlt,
+      rectangle, align=center, font=\scriptsize\bfseries,
+      inner sep=3pt, rounded corners=1.5pt
+    },
+  % weak/mapping entity
+  mapping/.style={
+      draw=umlgreen!70, line width=0.4pt, fill=white,
+      rectangle, align=center, font=\tiny, inner sep=1.5pt,
+      rounded corners=1pt
+    },
+  % state
+  state/.style={
+      draw=umlpurple, line width=0.6pt, fill=umlpurplelt,
+      rounded corners=5pt, rectangle, minimum width=2.3cm,
+      minimum height=0.68cm, align=center, font=\scriptsize, inner sep=2pt
+    },
+  % lifeline head
+  head/.style={
+      draw=umlblue, line width=0.6pt, fill=umllight,
+      rectangle, minimum width=1.85cm, minimum height=0.55cm,
+      align=center, font=\scriptsize\bfseries, inner sep=1.5pt
+    },
+  % guards / edge labels
+  glabel/.style={font=\tiny, inner sep=1.5pt, fill=white, fill opacity=0.85, text opacity=1},
+  msg/.style={font=\tiny, inner sep=1pt},
+}
+
+% ---------- sequence-diagram helpers ----------
+% \slife{x}{y_top}{label}  -- lifeline head + dashed vertical line down to y_bot
+\newcommand{\slife}[4]{%
+  \node[head] (#4) at (#1,#2) {#3};
+}
+\newcommand{\slifeline}[3]{% #1 node, #2 ytop, #3 ybot
+  \draw[densely dashed, umlgrey, line width=0.4pt] (#1.south) -- ++(0,{-#2}) coordinate (#1bot);
+}
+% call message
+\newcommand{\mcall}[4]{% #1 from-node, #2 to-node, #3 y, #4 label
+  \draw[->, line width=0.5pt] (#1) -- (0,#3 -| #2) node[msg, midway, above] {#4};
+}
+% return message
+\newcommand{\mret}[4]{%
+  \draw[->, dashed, line width=0.4pt, umlgrey] (#1) -- (0,#3 -| #2) node[msg, midway, above] {#4};
+}
