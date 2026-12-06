@@ -18,7 +18,7 @@ It is still a real cloud deployment, but it is **not** the A5 AWS architecture. 
 
 1. Create a project at **https://supabase.com/**.
 2. Open **Project Settings → Database** and copy the connection string.
-3. Prefer the **direct** connection or the **session pooler** for this app, and append:
+3. Use the **direct** or **session pooler** connection (port `5432`) for migrations and seed. For the Vercel app, use the **transaction pooler** (port `6543`) so serverless instances do not exhaust session connections. Append:
 
 ```text
 ?sslmode=require

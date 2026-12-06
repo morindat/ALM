@@ -23,10 +23,9 @@ export function getPool(): Pool {
 
   const pool = new Pool({
     connectionString,
-    max: 10,
+    max: 5,
     idleTimeoutMillis: 30_000,
     connectionTimeoutMillis: 5_000,
-    options: "-c statement_timeout=8000",
   });
   globalForPg.__ashokaPool = pool;
   return pool;
