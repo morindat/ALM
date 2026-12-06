@@ -212,6 +212,14 @@ export default async function ProfilePage() {
                           ? `Ready to collect · reserved until ${formatDate(hold.expires_at)}`
                           : `${ordinal(hold.position)} of ${hold.queue_length} waiting · joined ${formatDate(hold.placed_at)}`}
                       </p>
+                      {hold.status === "READY" && hold.pickup_barcode ? (
+                        <p className="mt-1 text-[10px] text-ink-900/55">
+                          Pickup barcode{" "}
+                          <code className="rounded bg-paper-200 px-1 py-0.5 font-mono text-[10px] font-semibold text-ink-950">
+                            {hold.pickup_barcode}
+                          </code>
+                        </p>
+                      ) : null}
                     </div>
                     <span
                       className={`pill ${

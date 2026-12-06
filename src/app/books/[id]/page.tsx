@@ -19,7 +19,7 @@ import {
   ordinal,
 } from "@/lib/format";
 import { VISIBILITY_LABELS } from "@/lib/authz";
-import { placeHoldAction, cancelHoldAction } from "@/actions/holds";
+import { borrowNowAction, placeHoldAction, cancelHoldAction } from "@/actions/holds";
 import { toggleWishlistAction } from "@/actions/library";
 import { renewLoanAction } from "@/actions/circulation";
 import { ActionForm } from "@/components/action-form";
@@ -40,6 +40,8 @@ export default async function BookPage({ params }: { params: Promise<{ id: strin
   const related = await getRelatedBooks(bookId, 6);
 
   const due = book.my_loan ? dueLabel(book.my_loan.due_at) : null;
+  const canBorrow = book.available_count > 0;
+  const canHold = book.available_count === 0;
   const archived = Boolean(book.archived_at);
 
   return (
@@ -184,6 +186,16 @@ export default async function BookPage({ params }: { params: Promise<{ id: strin
                       ? `Collect it at the circulation desk by ${formatDate(book.my_hold.expires_at)}. The reservation is released if it is not collected.`
                       : `We will email you when a copy is reserved. Your place is based on when you joined the queue, and improves if someone ahead cancels.`}
                   </p>
+                  {book.my_hold.status === "READY" ? (
+                    <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl border border-moss-500/25 bg-moss-50 px-3 py-2">
+                      <span className="text-[9px] font-semibold uppercase tracking-[0.14em] text-moss-700/70">
+                        Pickup barcode
+                      </span>
+                      <code className="rounded bg-paper-50 px-2 py-1 font-mono text-[13px] font-semibold text-ink-950">
+                        {book.my_hold.pickup_barcode ?? "Ask the circulation desk"}
+                      </code>
+                    </div>
+                  ) : null}
                   <div className="mt-3 flex flex-wrap items-center gap-2">
                     <ActionForm action={cancelHoldAction} className="inline-block">
                       <input type="hidden" name="holdId" value={book.my_hold.id} />
@@ -219,43 +231,113 @@ export default async function BookPage({ params }: { params: Promise<{ id: strin
                     </span>
                   </div>
                 </div>
-              ) : book.available_count > 0 ? (
-                <div>
-                  <p className="flex items-center gap-2 text-[14px] font-semibold text-moss-700">
-                    <CheckCircle2 className="h-4 w-4" aria-hidden />
-                    Available to borrow
-                  </p>
-                  <p className="mt-1 text-[12px] leading-5 text-ink-900/55">
-                    Borrowing is in person. Take this record to the circulation desk with your
-                    Ashoka ID; a librarian will issue a copy and set the due date from your role.
-                  </p>
-                  {!actor ? (
-                    <Link href="/login" className="btn-primary btn-small mt-3">
-                      Sign in to save this book
-                    </Link>
-                  ) : null}
-                </div>
               ) : (
                 <div>
-                  <p className="text-[14px] font-semibold text-ink-950">
-                    Every copy is out. Join the queue.
-                  </p>
-                  <p className="mt-1 text-[12px] leading-5 text-ink-900/55">
-                    A hold gives you a stable place in line. When a copy is returned, the first
-                    person in the queue gets it reserved for 72 hours.
-                  </p>
-                  {actor ? (
-                    <ActionForm action={placeHoldAction} className="mt-3">
-                      <input type="hidden" name="bookId" value={book.id} />
-                      <SubmitButton className="btn-primary btn-small" pendingLabel="Joining queue…">
-                        Place hold
-                      </SubmitButton>
-                    </ActionForm>
-                  ) : (
-                    <Link href="/login" className="btn-primary btn-small mt-3">
-                      Sign in to place a hold
-                    </Link>
-                  )}
+                  <div className="flex flex-wrap items-start justify-between gap-3">
+                    <div>
+                      <p className="text-[14px] font-semibold text-ink-950">
+                        {canBorrow ? "Borrow it now, or join the queue" : "Join the hold queue"}
+                      </p>
+                      <p className="mt-1 max-w-xl text-[12px] leading-5 text-ink-900/55">
+                        {canBorrow
+                          ? "Reserve a shelf copy now and take its barcode to the circulation desk. If you only want to wait for a copy to return, place a hold instead."
+                          : "Every copy is currently out or already queued. A hold gives you a stable place in line; we email you when a copy is reserved for 72 hours."}
+                      </p>
+                    </div>
+                    <span className="pill border-paper-300 bg-paper-100 text-ink-900/45">
+                      {book.available_count} available · {book.queue_length} waiting
+                    </span>
+                  </div>
+
+                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                    <div
+                      className={`rounded-xl border p-3.5 ${
+                        canBorrow
+                          ? "border-moss-500/25 bg-moss-50/50"
+                          : "border-paper-300 bg-paper-100/50"
+                      }`}
+                    >
+                      <p className="flex items-center gap-2 text-[13px] font-semibold text-ink-950">
+                        <BookMarked className="h-4 w-4 text-moss-700" aria-hidden />
+                        Borrow a copy
+                      </p>
+                      <p className="mt-1 text-[11px] leading-5 text-ink-900/50">
+                        {canBorrow
+                          ? "Reserve one available copy and get a pickup barcode for the desk."
+                          : book.queue_length > 0
+                            ? "The queue has priority. Join the hold queue instead."
+                            : "No copy is on the shelf right now."}
+                      </p>
+                      {actor ? (
+                        canBorrow ? (
+                          <ActionForm action={borrowNowAction} className="mt-3">
+                            <input type="hidden" name="bookId" value={book.id} />
+                            <SubmitButton
+                              className="btn-primary btn-small w-full"
+                              pendingLabel="Reserving…"
+                            >
+                              Reserve a copy
+                            </SubmitButton>
+                          </ActionForm>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled
+                            className="btn-secondary btn-small mt-3 w-full cursor-not-allowed opacity-55"
+                          >
+                            Borrow unavailable
+                          </button>
+                        )
+                      ) : (
+                        <Link href="/login" className="btn-secondary btn-small mt-3 w-full">
+                          Sign in to borrow
+                        </Link>
+                      )}
+                    </div>
+
+                    <div
+                      className={`rounded-xl border p-3.5 ${
+                        canHold
+                          ? "border-brass-500/25 bg-brass-50/40"
+                          : "border-paper-300 bg-paper-100/50"
+                      }`}
+                    >
+                      <p className="flex items-center gap-2 text-[13px] font-semibold text-ink-950">
+                        <Clock3 className="h-4 w-4 text-brass-600" aria-hidden />
+                        Join the hold queue
+                      </p>
+                      <p className="mt-1 text-[11px] leading-5 text-ink-900/50">
+                        {canHold
+                          ? "Wait in line. When a copy is returned, the first reader gets it reserved for 72 hours."
+                          : "A copy is available and nobody is waiting — borrow it instead."}
+                      </p>
+                      {actor ? (
+                        canHold ? (
+                          <ActionForm action={placeHoldAction} className="mt-3">
+                            <input type="hidden" name="bookId" value={book.id} />
+                            <SubmitButton
+                              className="btn-primary btn-small w-full"
+                              pendingLabel="Joining queue…"
+                            >
+                              Place hold
+                            </SubmitButton>
+                          </ActionForm>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled
+                            className="btn-secondary btn-small mt-3 w-full cursor-not-allowed opacity-55"
+                          >
+                            Hold not needed
+                          </button>
+                        )
+                      ) : (
+                        <Link href="/login" className="btn-secondary btn-small mt-3 w-full">
+                          Sign in to place a hold
+                        </Link>
+                      )}
+                    </div>
+                  </div>
                 </div>
               )}
             </div>

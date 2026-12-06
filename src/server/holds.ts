@@ -15,6 +15,7 @@ export interface HoldSummary {
   queue_length: number;
   placed_at: string;
   expires_at: string | null;
+  pickup_barcode: string | null;
 }
 
 export interface Promotion {
@@ -23,6 +24,7 @@ export interface Promotion {
   bookId: number;
   bookTitle: string;
   copyId: number;
+  barcode: string;
 }
 
 async function positionOf(client: PoolClient, bookId: number, seq: number): Promise<number> {
@@ -62,9 +64,9 @@ export async function promoteNext(
   );
   if (!book) return null;
 
-  const copy = await q1<{ id: number }>(
+  const copy = await q1<{ id: number; barcode: string }>(
     client,
-    `SELECT ce.id
+    `SELECT ce.id, ce.barcode
        FROM catalogue_entries ce
        JOIN editions e ON e.id = ce.edition_id
       WHERE e.book_id = $1 AND ce.status = 'AVAILABLE'
@@ -131,6 +133,7 @@ export async function promoteNext(
       bookTitle: book.title,
       holdId: head.id,
       expiresAt: ready?.expires_at ?? null,
+      pickupBarcode: copy.barcode,
     }),
   );
 
@@ -140,6 +143,7 @@ export async function promoteNext(
     bookId,
     bookTitle: book.title,
     copyId: copy.id,
+    barcode: copy.barcode,
   };
 }
 
@@ -215,6 +219,186 @@ export async function placeHold(
     );
 
     return { holdId: hold.id, position, queueLength: length };
+  });
+}
+
+export interface Reservation {
+  holdId: number;
+  bookId: number;
+  bookTitle: string;
+  copyId: number;
+  barcode: string;
+  expiresAt: string;
+}
+
+/**
+ * Reserve a shelf copy for the signed-in reader and return the physical copy
+ * barcode. The barcode is the pickup token the librarian scans at the desk.
+ */
+export async function borrowNow(actor: Actor, bookId: number): Promise<Reservation> {
+  return withTransaction(async (client) => {
+    const book = await q1<{
+      id: number;
+      title: string;
+      archived_at: string | null;
+    }>(
+      client,
+      `SELECT id, title, archived_at FROM books WHERE id = $1 FOR UPDATE`,
+      [bookId],
+    );
+
+    if (!book) throw notFoundError("That book is not in the catalogue.");
+    if (book.archived_at) {
+      throw conflictError("BOOK_WITHDRAWN", "This title has been withdrawn from the catalogue.");
+    }
+
+    const existing = await q1<{
+      id: number;
+      status: "QUEUED" | "READY";
+      queue_seq: number;
+      expires_at: string | null;
+    }>(
+      client,
+      `SELECT id, status, queue_seq, expires_at
+         FROM holds
+        WHERE book_id = $1 AND user_id = $2 AND status IN ('QUEUED','READY')
+        LIMIT 1`,
+      [bookId, actor.id],
+    );
+
+    if (existing) {
+      if (existing.status === "READY") {
+        const copy = await q1<{ id: number; barcode: string }>(
+          client,
+          `SELECT id, barcode FROM catalogue_entries
+            WHERE reserved_hold_id = $1 LIMIT 1`,
+          [existing.id],
+        );
+        if (copy) {
+          return {
+            holdId: existing.id,
+            bookId,
+            bookTitle: book.title,
+            copyId: copy.id,
+            barcode: copy.barcode,
+            expiresAt: existing.expires_at ?? "",
+          };
+        }
+      }
+      const position = await positionOf(client, bookId, existing.queue_seq);
+      throw conflictError(
+        "HOLD_EXISTS",
+        `You are already in this queue at position ${position}. We will email you when a copy is ready.`,
+        { holdId: existing.id, position },
+      );
+    }
+
+    const activeLoan = await q1<{ id: number }>(
+      client,
+      `SELECT l.id
+         FROM loans l
+         JOIN catalogue_entries ce ON ce.id = l.entry_id
+         JOIN editions e ON e.id = ce.edition_id
+        WHERE e.book_id = $1 AND l.user_id = $2 AND l.returned_at IS NULL
+        LIMIT 1`,
+      [bookId, actor.id],
+    );
+    if (activeLoan) {
+      throw conflictError("ALREADY_BORROWED", "You already have a copy of this title on loan.");
+    }
+
+    const queued = await q1<{ count: number }>(
+      client,
+      `SELECT count(*)::int AS count FROM holds
+        WHERE book_id = $1 AND status = 'QUEUED'`,
+      [bookId],
+    );
+    if ((queued?.count ?? 0) > 0) {
+      // Give existing queue members first claim on any shelf copy before a
+      // direct borrow can reserve one.
+      await promoteNext(client, bookId);
+    }
+
+    const copy = await q1<{ id: number; barcode: string }>(
+      client,
+      `SELECT ce.id, ce.barcode
+         FROM catalogue_entries ce
+         JOIN editions e ON e.id = ce.edition_id
+        WHERE e.book_id = $1 AND ce.status = 'AVAILABLE'
+        ORDER BY ce.id
+        LIMIT 1
+        FOR UPDATE OF ce`,
+      [bookId],
+    );
+    if (!copy) {
+      throw conflictError(
+        "NO_COPY_AVAILABLE",
+        "Every copy is out right now. Place a hold to join the queue.",
+      );
+    }
+
+    const next = await q1<{ max: number }>(
+      client,
+      `SELECT coalesce(max(queue_seq), 0)::int AS max FROM holds WHERE book_id = $1`,
+      [bookId],
+    );
+    const seq = (next?.max ?? 0) + 1;
+
+    const hold = await q1<{ id: number; expires_at: string }>(
+      client,
+      `INSERT INTO holds
+         (book_id, user_id, queue_seq, status, notified_at, expires_at)
+       VALUES ($1, $2, $3, 'READY', now(), now() + interval '72 hours')
+       RETURNING id, expires_at`,
+      [bookId, actor.id, seq],
+    );
+    if (!hold) throw new Error("Reservation insert failed");
+
+    await q(
+      client,
+      `UPDATE catalogue_entries
+          SET status = 'RESERVED', reserved_hold_id = $2
+        WHERE id = $1`,
+      [copy.id, hold.id],
+    );
+
+    await q(
+      client,
+      `INSERT INTO notifications (user_id, topic, payload)
+       VALUES ($1, 'hold.ready', $2)`,
+      [
+        actor.id,
+        JSON.stringify({
+          bookId,
+          holdId: hold.id,
+          copyId: copy.id,
+          barcode: copy.barcode,
+          title: book.title,
+        }),
+      ],
+    );
+
+    await enqueueEmail(
+      client,
+      holdReadyMessage({
+        email: actor.email,
+        name: actor.name,
+        bookId,
+        bookTitle: book.title,
+        holdId: hold.id,
+        expiresAt: hold.expires_at,
+        pickupBarcode: copy.barcode,
+      }),
+    );
+
+    return {
+      holdId: hold.id,
+      bookId,
+      bookTitle: book.title,
+      copyId: copy.id,
+      barcode: copy.barcode,
+      expiresAt: hold.expires_at,
+    };
   });
 }
 
@@ -303,12 +487,51 @@ export async function getActiveHolds(userId: number): Promise<HoldSummary[]> {
               WHERE h2.book_id = h.book_id AND h2.status IN ('QUEUED','READY')
                 AND h2.queue_seq <= h.queue_seq) AS position,
             (SELECT count(*)::int FROM holds h2
-              WHERE h2.book_id = h.book_id AND h2.status IN ('QUEUED','READY')) AS queue_length
+              WHERE h2.book_id = h.book_id AND h2.status IN ('QUEUED','READY')) AS queue_length,
+            (SELECT ce.barcode FROM catalogue_entries ce
+              WHERE ce.reserved_hold_id = h.id LIMIT 1) AS pickup_barcode
        FROM holds h
        JOIN books b ON b.id = h.book_id
       WHERE h.user_id = $1 AND h.status IN ('QUEUED','READY')
       ORDER BY CASE h.status WHEN 'READY' THEN 0 ELSE 1 END, h.queue_seq`,
     [userId],
+  );
+}
+
+export interface RecentHold {
+  id: number;
+  book_id: number;
+  book_title: string;
+  member_name: string;
+  member_email: string;
+  status: "QUEUED" | "READY";
+  queue_seq: number;
+  placed_at: string;
+  position: number;
+  queue_length: number;
+  pickup_barcode: string | null;
+  expires_at: string | null;
+}
+
+export async function getRecentHolds(limit = 8): Promise<RecentHold[]> {
+  return query<RecentHold>(
+    `SELECT h.id, h.book_id, b.title AS book_title,
+            u.full_name AS member_name, u.email AS member_email,
+            h.status, h.queue_seq, h.placed_at, h.expires_at,
+            (SELECT count(*)::int FROM holds h2
+              WHERE h2.book_id = h.book_id AND h2.status IN ('QUEUED','READY')
+                AND h2.queue_seq <= h.queue_seq) AS position,
+            (SELECT count(*)::int FROM holds h2
+              WHERE h2.book_id = h.book_id AND h2.status IN ('QUEUED','READY')) AS queue_length,
+            (SELECT ce.barcode FROM catalogue_entries ce
+              WHERE ce.reserved_hold_id = h.id LIMIT 1) AS pickup_barcode
+       FROM holds h
+       JOIN books b ON b.id = h.book_id
+       JOIN users u ON u.id = h.user_id
+      WHERE h.status IN ('QUEUED','READY')
+      ORDER BY h.placed_at DESC, h.id DESC
+      LIMIT $1`,
+    [limit],
   );
 }
 

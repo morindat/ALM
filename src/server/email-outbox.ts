@@ -80,10 +80,12 @@ export function holdReadyMessage(input: {
   bookTitle: string;
   holdId: number;
   expiresAt: string | null;
+  pickupBarcode?: string | null;
 }): EmailMessage {
   const due = input.expiresAt ? formatDate(input.expiresAt) : "72 hours";
   const actionUrl = `${siteUrl()}/me`;
-  const text = `Hello ${input.name},\n\n“${input.bookTitle}” is ready for you to collect. Your reservation is held until ${due}. Please collect it before then; after that it returns to the queue.\n\nOpen your loans and holds: ${actionUrl}\n\nAshoka Library`;
+  const barcodeLine = input.pickupBarcode ? `\n\nPickup barcode: ${input.pickupBarcode}` : "";
+  const text = `Hello ${input.name},\n\n“${input.bookTitle}” is ready for you to collect. Your reservation is held until ${due}.${barcodeLine}\n\nPlease collect it before then; after that it returns to the queue.\n\nOpen your loans and holds: ${actionUrl}\n\nAshoka Library`;
   return {
     to: input.email,
     template: "hold.ready",
@@ -91,11 +93,15 @@ export function holdReadyMessage(input: {
     text,
     html: wrapHtml(
       `“${input.bookTitle}” is ready`,
-      `<p>Hello ${escapeHtml(input.name)},</p><p>Your reservation is waiting at the library desk. It is held for you until <strong>${escapeHtml(due)}</strong>.</p><p>If it is not collected by then, it returns to the queue.</p>`,
+      `<p>Hello ${escapeHtml(input.name)},</p><p>Your reservation is waiting at the library desk. It is held for you until <strong>${escapeHtml(due)}</strong>.</p>${input.pickupBarcode ? `<p>Show this pickup barcode at the desk: <code style="font-size:16px;font-weight:bold;">${escapeHtml(input.pickupBarcode)}</code></p>` : ""}<p>If it is not collected by then, it returns to the queue.</p>`,
       "Open my library",
       actionUrl,
     ),
-    payload: { bookId: input.bookId, holdId: input.holdId },
+    payload: {
+      bookId: input.bookId,
+      holdId: input.holdId,
+      barcode: input.pickupBarcode ?? null,
+    },
   };
 }
 

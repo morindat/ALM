@@ -15,6 +15,7 @@ import {
 import { getActor } from "@/lib/auth";
 import { getOpenLoans, getRecentLoans } from "@/server/circulation";
 import { getMemberSummary } from "@/server/librarian";
+import { getRecentHolds } from "@/server/holds";
 import { getAnalytics } from "@/server/analytics";
 import { recentAudit } from "@/server/audit";
 import { formatDate, formatPaise, relativeTime } from "@/lib/format";
@@ -52,11 +53,12 @@ export default async function CirculationPage({
   const memberQuery = params.member?.trim() ?? "";
   const finePaid = params.finePaid;
   const renewed = params.renewed;
-  const [recent, analytics, audit, member] = await Promise.all([
+  const [recent, analytics, audit, member, recentHolds] = await Promise.all([
     getRecentLoans(14),
     getAnalytics(30),
     recentAudit(5),
     memberQuery ? getMemberSummary(memberQuery) : Promise.resolve(null),
+    getRecentHolds(8),
   ]);
   const memberLoans = member ? await getOpenLoans(member.id) : [];
 
@@ -137,8 +139,8 @@ export default async function CirculationPage({
             </div>
           </div>
           <p className="mt-2 text-[11px] leading-5 text-ink-900/45">
-            Scan the member’s card (or type their email), then the copy barcode. The due date comes
-            from the loan policy for their role.
+            Scan the member’s card (or type their email), then the reservation barcode shown on
+            their book record. The due date comes from the loan policy for their role.
           </p>
           <ActionForm action={issueLoanAction} className="mt-4 grid gap-3 sm:grid-cols-2">
             <div>
@@ -468,6 +470,61 @@ export default async function CirculationPage({
           </ul>
         </section>
       </div>
+
+      <section className="card p-5">
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <p className="eyebrow">Hold queue activity</p>
+            <h2 className="display mt-1 text-[20px] font-semibold text-ink-950">
+              Readers waiting or ready for pickup
+            </h2>
+          </div>
+          <span className="text-[10px] text-ink-900/45">Newest first</span>
+        </div>
+        {recentHolds.length === 0 ? (
+          <p className="mt-3 text-[11px] text-ink-900/55">
+            No active holds yet. When a reader joins a queue or reserves a copy, it appears here
+            immediately.
+          </p>
+        ) : (
+          <ul className="mt-3 divide-y divide-paper-300/70">
+            {recentHolds.map((hold) => (
+              <li key={hold.id} className="flex flex-wrap items-center gap-2 py-2.5 text-[11px]">
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-semibold text-ink-900">{hold.member_name}</p>
+                  <p className="truncate text-[10px] text-ink-900/45">{hold.member_email}</p>
+                </div>
+                <Link
+                  href={`/books/${hold.book_id}`}
+                  className="min-w-0 max-w-[260px] truncate text-ink-900/65 hover:text-ink-950"
+                >
+                  {hold.book_title}
+                </Link>
+                <span
+                  className={`pill shrink-0 ${
+                    hold.status === "READY"
+                      ? "border-moss-500/20 bg-moss-50 text-moss-700"
+                      : "border-brass-500/20 bg-brass-50 text-brass-600"
+                  }`}
+                >
+                  {hold.status === "READY" ? "Ready" : "Queued"}
+                </span>
+                <span className="shrink-0 text-[10px] text-ink-900/45">
+                  #{hold.position} of {hold.queue_length}
+                </span>
+                {hold.pickup_barcode ? (
+                  <code className="shrink-0 rounded bg-paper-200 px-1.5 py-0.5 font-mono text-[9px] text-ink-900/60">
+                    {hold.pickup_barcode}
+                  </code>
+                ) : null}
+                <span className="shrink-0 text-[10px] text-ink-900/35">
+                  {relativeTime(hold.placed_at)}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
 
       <div className="flex flex-wrap items-center gap-2 rounded-xl border border-paper-300 bg-paper-50 px-4 py-3 text-[10px] text-ink-900/40">
         <BookOpen className="h-3.5 w-3.5" aria-hidden />

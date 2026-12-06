@@ -356,6 +356,7 @@ export interface BookDetail {
     queue_length: number;
     expires_at: string | null;
     placed_at: string;
+    pickup_barcode: string | null;
   } | null;
   my_loan: {
     id: number;
@@ -429,7 +430,9 @@ export async function getBookDetail(
                 WHERE h2.book_id = h.book_id AND h2.status IN ('QUEUED','READY')
                   AND h2.queue_seq <= h.queue_seq) AS position,
               (SELECT count(*)::int FROM holds h2
-                WHERE h2.book_id = h.book_id AND h2.status IN ('QUEUED','READY')) AS queue_length
+                WHERE h2.book_id = h.book_id AND h2.status IN ('QUEUED','READY')) AS queue_length,
+              (SELECT ce.barcode FROM catalogue_entries ce
+                WHERE ce.reserved_hold_id = h.id LIMIT 1) AS pickup_barcode
          FROM holds h
         WHERE h.book_id = $1 AND h.user_id = $2 AND h.status IN ('QUEUED','READY')
         LIMIT 1`,
